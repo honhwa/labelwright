@@ -7,3 +7,9 @@ obj/
 *.suo
 TestResults/
 *.png.out
+.vercel
+.dotnet/
+out/
+
+.vercel
+.env*
