@@ -1,0 +1,30 @@
+name: fly
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/Labelwright/**
+      - src/Labelwright.Server/**
+      - Directory.Build.props
+      - Dockerfile
+      - fly.toml
+      - .github/workflows/fly.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fly
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

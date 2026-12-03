@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.git/
+.github/
+.vs/
+.idea/
+tests/
+web/
+samples/
+assets/
+*.md
+.dockerignore
+Dockerfile
+fly.toml

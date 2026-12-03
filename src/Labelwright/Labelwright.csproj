@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Labelwright</RootNamespace>
+    <AssemblyName>Labelwright</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+    <Deterministic>true</Deterministic>
+    <PackageId>Labelwright</PackageId>
+    <Description>Zero-dependency ZPL to PNG renderer.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Text\Fonts\IBMPlexSansCondensed-Bold.ttf" LogicalName="Labelwright.Text.Fonts.IBMPlexSansCondensed-Bold.ttf" />
+    <EmbeddedResource Include="Text\Fonts\RobotoMono-Regular.ttf" LogicalName="Labelwright.Text.Fonts.RobotoMono-Regular.ttf" />
+    <EmbeddedResource Include="Barcodes\QrKanji.bin" LogicalName="Labelwright.Barcodes.QrKanji.bin" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Text\Fonts\OFL-IBMPlexSansCondensed.txt" Pack="true" PackagePath="licenses\" />
+    <None Include="Text\Fonts\OFL-RobotoMono.txt" Pack="true" PackagePath="licenses\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="licenses\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Labelwright.Tests" />
+    <InternalsVisibleTo Include="Labelwright.Text.Tests" />
+    <InternalsVisibleTo Include="Labelwright.Barcodes.Tests" />
+  </ItemGroup>
+
+</Project>

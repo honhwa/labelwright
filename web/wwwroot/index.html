@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>ZPL label renderer</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/IBMPlexSansCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body data-view="editor" data-state="loading">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.6c0 4.6-3.1 8.2-7.5 9.6-4.4-1.4-7.5-5-7.5-9.6V5.8z"/><path d="M8.6 12.1l2.4 2.4 4.4-4.6"/></symbol>
+    <symbol id="i-repo" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.4 4.5l-2.8 15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11.2M7.2 10l4.8 4.8 4.8-4.8M4.5 19.5h15"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-actual" viewBox="0 0 24 24"><path d="M7 7.5l2.2-1.5v12M14 7h3.2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H14z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.6l9.2 16H2.8z"/><path d="M12 10v4.4M12 17.2v.1"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.6M12 16.4v.1"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-label" viewBox="0 0 24 24"><path d="M5 3.5h14v17H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Home">
+      <img src="logo.svg" alt="" width="30" height="30">
+      <span class="brand-name" data-product>Labelwright</span>
+    </a>
+    <p class="tagline">ZPL to label images</p>
+    <p class="pill" id="privacy">
+      <svg class="icon"><use href="#i-shield"/></svg>
+      <span>Runs in your browser. Nothing is uploaded.</span>
+    </p>
+    <div class="topbar-end">
+      <a class="quiet-button" href="#" id="repo-link">
+        <svg class="icon"><use href="#i-repo"/></svg>
+        <span>Repository</span>
+      </a>
+      <button class="icon-button" type="button" id="theme" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <section class="pane editor-pane" id="pane-editor" aria-label="ZPL editor">
+      <div class="pane-bar">
+        <h2>label.zpl</h2>
+        <span class="meta" id="editor-meta">0 lines</span>
+      </div>
+      <div class="editor" id="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"><div class="gutter-inner" id="gutter-inner"></div></div>
+        <div class="code">
+          <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+          <textarea id="zpl" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" maxlength="262144" aria-label="ZPL source" aria-describedby="tab-hint"></textarea>
+        </div>
+      </div>
+      <p class="hint" id="tab-hint">Tab inserts spaces. Press Escape, then Tab, to move focus out.</p>
+    </section>
+
+    <div class="divider" id="divider" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview" tabindex="0"></div>
+
+    <section class="pane preview-pane" id="pane-preview" aria-label="Preview">
+      <div class="toolbar" role="toolbar" aria-label="Render settings">
+        <div class="tool grow">
+          <label class="sr-only" for="sample">Sample</label>
+          <div class="select">
+            <select id="sample"></select>
+            <svg class="icon"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+
+        <div class="tool tool-density">
+          <span class="sr-only" id="density-label">Density in dots per millimetre</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="density-label" id="density">
+            <button type="button" role="radio" aria-checked="false" data-value="6" title="6 dpmm, 152 dpi">6</button>
+            <button type="button" role="radio" aria-checked="true" data-value="8" title="8 dpmm, 203 dpi">8</button>
+            <button type="button" role="radio" aria-checked="false" data-value="12" title="12 dpmm, 300 dpi">12</button>
+            <button type="button" role="radio" aria-checked="false" data-value="24" title="24 dpmm, 600 dpi">24</button>
+          </div>
+          <span class="unit-note">dpmm</span>
+        </div>
+
+        <div class="tool grow">
+          <label class="sr-only" for="size">Size</label>
+          <div class="select">
+            <select id="size">
+              <option value="4x6in">4 x 6 in</option>
+              <option value="4x4in">4 x 4 in</option>
+              <option value="100x150mm">100 x 150 mm</option>
+              <option value="custom">Custom</option>
+            </select>
+            <svg class="icon"><use href="#i-chevron"/></svg>
+          </div>
+        </div>
+
+        <div class="tool custom-size" id="custom-size" hidden>
+          <label class="sr-only" for="width">Width</label>
+          <input id="width" type="number" min="0.1" step="any" inputmode="decimal" placeholder="Width">
+          <span class="by" aria-hidden="true">x</span>
+          <label class="sr-only" for="height">Height</label>
+          <input id="height" type="number" min="0.1" step="any" inputmode="decimal" placeholder="Height">
+          <div class="segmented compact" role="radiogroup" aria-label="Unit" id="unit">
+            <button type="button" role="radio" aria-checked="true" data-value="in">in</button>
+            <button type="button" role="radio" aria-checked="false" data-value="mm">mm</button>
+            <button type="button" role="radio" aria-checked="false" data-value="dots">dots</button>
+          </div>
+        </div>
+
+        <button class="primary" type="button" id="download" disabled>
+          <svg class="icon"><use href="#i-download"/></svg>
+          <span>Download PNG</span>
+        </button>
+      </div>
+
+      <div class="stage-frame">
+        <div class="stage" id="stage" tabindex="-1">
+          <div class="sheet-wrap" id="sheet-wrap">
+            <canvas class="sheet" id="canvas" width="1" height="1" role="img" aria-label="Rendered label"></canvas>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-loading" role="status">
+          <svg class="icon big"><use href="#i-label"/></svg>
+          <p class="overlay-title">Starting the renderer</p>
+          <div class="progress" id="progress" role="progressbar" aria-label="Download progress" aria-valuemin="0" aria-valuemax="100"><span id="progress-bar"></span></div>
+          <p class="overlay-note" id="progress-note">Downloading the WebAssembly runtime, once per visit.</p>
+        </div>
+
+        <div class="overlay" id="overlay-empty" hidden>
+          <svg class="icon big"><use href="#i-label"/></svg>
+          <p class="overlay-title">No label yet</p>
+          <p class="overlay-note">Paste ZPL into the editor. A label starts with <code>^XA</code> and ends with <code>^XZ</code>.</p>
+          <button class="secondary" type="button" id="load-sample">Load a sample</button>
+        </div>
+
+        <div class="overlay error" id="overlay-error" hidden role="alert">
+          <svg class="icon big"><use href="#i-error"/></svg>
+          <p class="overlay-title" id="error-title">Rendering failed</p>
+          <p class="overlay-note" id="error-note"></p>
+        </div>
+
+        <div class="pager" id="pager" hidden>
+          <button type="button" class="icon-button small" id="prev" aria-label="Previous label"><svg class="icon"><use href="#i-prev"/></svg></button>
+          <span id="position" aria-live="polite">1 / 1</span>
+          <button type="button" class="icon-button small" id="next" aria-label="Next label"><svg class="icon"><use href="#i-next"/></svg></button>
+        </div>
+
+        <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+          <button type="button" class="icon-button small" id="zoom-out" aria-label="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button>
+          <output id="zoom-value" aria-live="off">100%</output>
+          <button type="button" class="icon-button small" id="zoom-in" aria-label="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <button type="button" class="icon-button small" id="zoom-fit" aria-label="Fit to stage" title="Fit to stage" aria-pressed="true"><svg class="icon"><use href="#i-fit"/></svg></button>
+          <button type="button" class="icon-button small" id="zoom-actual" aria-label="Actual size, 100%" title="Actual size"><span class="ratio">1:1</span></button>
+        </div>
+      </div>
+
+      <div class="statusbar" id="statusbar">
+        <dl class="facts" id="facts">
+          <div><dt>Labels</dt><dd id="fact-labels">0</dd></div>
+          <div><dt>Size</dt><dd id="fact-dots">-</dd></div>
+          <div><dt>Print size</dt><dd id="fact-physical">-</dd></div>
+          <div><dt>Render</dt><dd id="fact-time">-</dd></div>
+        </dl>
+        <button class="warning-toggle" type="button" id="warning-toggle" aria-expanded="false" aria-controls="warning-panel">
+          <svg class="icon"><use href="#i-warn"/></svg>
+          <span id="warning-summary">No warnings</span>
+          <svg class="icon chevron"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+
+      <div class="warning-panel" id="warning-panel" hidden>
+        <ul id="warnings"></ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="View">
+    <div class="tab-group" role="tablist">
+      <button type="button" role="tab" id="tab-editor" aria-selected="true" aria-controls="pane-editor" data-view="editor">Editor</button>
+      <button type="button" role="tab" id="tab-preview" aria-selected="false" aria-controls="pane-preview" data-view="preview">Preview</button>
+    </div>
+    <button class="primary" type="button" id="download-mobile" disabled>
+      <svg class="icon"><use href="#i-download"/></svg>
+      <span>PNG</span>
+    </button>
+  </nav>
+</body>
+</html>

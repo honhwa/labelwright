@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" role="img" aria-label="Labelwright">
+  <title>Labelwright</title>
+  <path d="M14 4h36a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10H14A10 10 0 0 1 4 50V20z" fill="#FFC53D"/>
+  <circle cx="13" cy="13" r="3" fill="#111111"/>
+  <g fill="#111111">
+    <rect x="18" y="16" width="8" height="32"/>
+    <rect x="26" y="40" width="8" height="8"/>
+    <rect x="37" y="40" width="3" height="8"/>
+    <rect x="43" y="40" width="5" height="8"/>
+    <rect x="31" y="16" width="2" height="19"/>
+    <rect x="36" y="16" width="5" height="19"/>
+    <rect x="44" y="16" width="2" height="19"/>
+  </g>
+</svg>
