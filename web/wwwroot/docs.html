@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
+  <title>Labelwright documentation</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/IBMPlexSansCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="docs.css">
+  <script type="module" src="docs.js"></script>
+</head>
+<body class="docs">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V21"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.200l2.700 5.500 6.100.9-4.400 4.300 1 6.100L12 17.100l-5.400 2.900 1-6.100-4.400-4.300 6.100-.9z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.500 7h15M4.500 12h15M4.500 17h15"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.500 8.500h11v11h-11z"/><path d="M15.500 8.500v-4h-11v11h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Labelwright demo">
+      <img src="logo.svg" alt="" width="30" height="30">
+      <span class="brand-name">Labelwright</span>
+    </a>
+    <p class="tagline">Documentation</p>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-link" href="./">Demo</a>
+      <a class="nav-link" href="docs.html" aria-current="page">Docs</a>
+    </nav>
+    <div class="topbar-end">
+      <a class="star-button" href="https://github.com/yigitbozyaka/labelwright" id="repo-link" target="_blank" rel="noopener" aria-label="Star on GitHub">
+        <span class="star-main">
+          <svg class="icon"><use href="#i-github"/></svg>
+          <span class="star-label">Star</span>
+        </span>
+        <span class="star-count" id="star-count" hidden>
+          <svg class="icon"><use href="#i-star"/></svg>
+          <span id="star-number"></span>
+        </span>
+      </a>
+      <button class="icon-button" type="button" id="theme" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="toc" id="toc">
+      <button class="toc-toggle" type="button" id="toc-toggle" aria-expanded="false" aria-controls="toc-list">
+        <svg class="icon"><use href="#i-menu"/></svg>
+        <span>On this page</span>
+        <svg class="icon chevron"><use href="#i-chevron"/></svg>
+      </button>
+      <nav id="toc-list" aria-label="On this page">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#install">Installation</a></li>
+          <li>
+            <a href="#library">Library</a>
+            <ul>
+              <li><a href="#render-png">RenderPng</a></li>
+              <li><a href="#render">Render and results</a></li>
+              <li><a href="#options">RenderOptions</a></li>
+              <li><a href="#warnings">Warnings</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#zpl-support">ZPL support</a>
+            <ul>
+              <li><a href="#commands">Supported commands</a></li>
+              <li><a href="#barcodes">Barcodes</a></li>
+              <li><a href="#code-pages">Code pages and fonts</a></li>
+            </ul>
+          </li>
+          <li><a href="#cli">Command line</a></li>
+          <li>
+            <a href="#server">HTTP server</a>
+            <ul>
+              <li><a href="#endpoints">Endpoints</a></li>
+              <li><a href="#env">Configuration</a></li>
+              <li><a href="#server-security">Security notes</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#deploy">Deployment</a>
+            <ul>
+              <li><a href="#docker">Docker</a></li>
+              <li><a href="#fly">Fly.io</a></li>
+            </ul>
+          </li>
+          <li><a href="#security">Security model</a></li>
+          <li><a href="#browser-demo">Browser demo</a></li>
+          <li><a href="#build">Build from source</a></li>
+          <li><a href="#license">License and fonts</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="doc" id="content">
+      <section id="overview">
+        <h1>Labelwright documentation</h1>
+        <p class="lead">A zero-dependency, hardened ZPL to PNG renderer for .NET. No SkiaSharp, no ImageSharp, no native libraries, no NuGet runtime dependencies, no image decoders anywhere. It runs on small VPS machines and Alpine containers.</p>
+        <p>A label is a 1-bit bitmap (812x1218 dots for 4x6 inches at 203 dpi, about 124 KB), so Labelwright uses a small purpose-built rasterizer and a hand-written PNG encoder.</p>
+        <p>Labelwright ships in three forms that share one renderer:</p>
+        <ul class="plain">
+          <li><a href="#library">The .NET library</a> for use in your own application.</li>
+          <li><a href="#cli">A command line tool</a> that turns a ZPL file into PNG files.</li>
+          <li><a href="#server">An HTTP server</a> with its own API and a Labelary-shaped URL form.</li>
+        </ul>
+        <p>You can also try the renderer without installing anything in the <a href="./">browser demo</a>. Rendering runs entirely in your browser and nothing is uploaded.</p>
+      </section>
+
+      <section id="install">
+        <h2>Installation</h2>
+        <p>The library is packaged as the NuGet package <code>Labelwright</code>. It has no runtime dependencies.</p>
+        <div class="code-block"><pre><code>dotnet add package Labelwright</code></pre></div>
+        <p>To use the command line tool or the server from source, clone the repository and build it, see <a href="#build">Build from source</a>.</p>
+      </section>
+
+      <section id="library">
+        <h2>Library</h2>
+
+        <h3 id="render-png">RenderPng</h3>
+        <p>The shortest path from ZPL text to images. One PNG is returned per <code>^XA ... ^XZ</code> label.</p>
+        <div class="code-block"><pre><code>IReadOnlyList&lt;byte[]&gt; pngs = Labelwright.ZplRenderer.RenderPng(zpl);</code></pre></div>
+
+        <h3 id="render">Render and results</h3>
+        <p>For diagnostics and raw pixels use <code>Render</code>. It returns a <code>RenderResult</code> with the rendered labels and the warnings.</p>
+        <div class="code-block"><pre><code>var options = new RenderOptions { FixedClock = new DateTime(2026, 12, 3, 9, 30, 0) };
+options.SetDensity(DensityPreset.Dpmm12);
+options.SetLabelSizeInches(4, 6);
+
+RenderResult result = Labelwright.ZplRenderer.Render(zpl, options);
+
+foreach (LabelImage label in result.Labels)
+{
+    ReadOnlyMemory&lt;byte&gt; bits = label.Bits;
+    byte[] png = label.ToPng();
+}
+
+foreach (RenderWarning warning in result.Warnings)
+{
+    Console.WriteLine(warning);
+}</code></pre></div>
+        <p><code>LabelImage</code> exposes <code>Width</code>, <code>Height</code>, <code>Stride</code>, the packed 1 bit per pixel <code>Bits</code> (most significant bit first, 1 is black, read-only) and <code>IsBlack(x, y)</code>, so callers can convert to any other format. <code>ToPng()</code> and <code>WritePng(Stream)</code> use the built-in encoder.</p>
+        <p><code>ZplRenderer.Render</code> and <code>RenderPng</code> also take a <code>CancellationToken</code>, checked between commands and inside the drawing loops. A cancelled render throws <code>OperationCanceledException</code>.</p>
+        <p>Both methods throw only <code>ZplLimitException</code>, and only when a configured limit is exceeded, see the <a href="#security">security model</a>.</p>
+
+        <h3 id="options">RenderOptions</h3>
+        <ul class="plain">
+          <li><code>SetDensity</code> with the presets 6, 8, 12 and 24 dots per millimetre (<code>Dpmm</code> accepts any value from 1 to 48).</li>
+          <li><code>SetLabelSizeDots</code>, <code>SetLabelSizeMillimetres</code> and <code>SetLabelSizeInches</code> give the size used when the input has no <code>^PW</code> or <code>^LL</code>.</li>
+          <li><code>FixedClock</code> fixes the time used by <code>^FC</code>. Without it the system clock is used.</li>
+          <li>The limits listed under the <a href="#security">security model</a>.</li>
+          <li>Font registration, see <a href="#code-pages">Code pages and fonts</a>.</li>
+        </ul>
+
+        <h3 id="warnings">Warnings</h3>
+        <p>Nothing the renderer cannot draw is dropped silently. Every warning carries the command, its position in the input and a reason.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>Unsupported</code></td><td>unknown command, command outside a format, or a known command that is not rendered</td></tr>
+              <tr><td><code>IgnoredPrinterControl</code></td><td>a device, media or network command that has no effect on an image</td></tr>
+              <tr><td><code>ClampedValue</code></td><td>a parameter was outside its valid range and was clamped</td></tr>
+              <tr><td><code>MissingStoredObject</code></td><td>a recalled format or graphic is not stored</td></tr>
+              <tr><td><code>UnsupportedFont</code></td><td>a font letter or font file that the text engine cannot provide, font 0 is used</td></tr>
+              <tr><td><code>UnsupportedBarcode</code></td><td>a symbology the barcode engine does not provide yet, nothing is drawn</td></tr>
+              <tr><td><code>InvalidData</code></td><td>data a symbology or graphic decoder rejected, or a failed CRC</td></tr>
+              <tr><td><code>LimitedOutput</code></td><td>a stored-object limit was reached, or further warnings were dropped</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="zpl-support">
+        <h2>ZPL support</h2>
+
+        <h3 id="commands">Supported commands</h3>
+        <p>The list below is generated from the catalog the interpreter uses and a test keeps it in sync.</p>
+        <ul class="plain">
+          <li>Command names are matched case-insensitively (<code>^fo</code> is <code>^FO</code>). The ZPL II guide shows upper case only, and most printers and emulators accept both, so Labelwright does too. Field data keeps its case.</li>
+          <li>Stored formats (<code>^DF</code>, <code>^XF</code>, <code>^FN</code>) and graphics (<code>~DG</code>, <code>^XG</code>, <code>^IM</code>, <code>^IL</code>, <code>^IS</code>, <code>^ID</code>) live in memory for one render call. Device letters such as <code>R:</code> and <code>E:</code> are one namespace.</li>
+          <li><code>^GF</code> accepts ASCII hex with Zebra run-length compression, binary, and <code>:Z64:</code> / <code>:B64:</code> payloads. A failed CRC is reported and the data is still decoded.</li>
+          <li><code>^FB</code> supports hanging indent, a line break written as backslash and ampersand, a soft hyphen written as backslash, open parenthesis, asterisk, close parenthesis, and a literal backslash written twice.</li>
+          <li><code>~DY</code> and <code>^DY</code> are accepted and nothing is stored because Labelwright has no image or font decoders.</li>
+          <li>Barcode commands whose symbology the barcode engine does not provide are parsed completely, draw nothing and add an <code>UnsupportedBarcode</code> warning.</li>
+          <li>Fonts <code>P</code> to <code>V</code> (proportional bitmap fonts) are rendered from the same scalable outlines as the other bitmap fonts, and <code>^GS</code> draws the registered, copyright and trademark signs.</li>
+        </ul>
+
+        <h4>Implemented</h4>
+        <div class="table-wrap">
+          <table class="commands">
+            <thead><tr><th>Command</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>^XA</code></td><td>start format</td></tr>
+              <tr><td><code>^XZ</code></td><td>end format</td></tr>
+              <tr><td><code>^FO</code></td><td>field origin with justification</td></tr>
+              <tr><td><code>^FT</code></td><td>field typeset (baseline) with justification</td></tr>
+              <tr><td><code>^FD</code></td><td>field data</td></tr>
+              <tr><td><code>^FV</code></td><td>field variable data</td></tr>
+              <tr><td><code>^FS</code></td><td>field separator</td></tr>
+              <tr><td><code>^FH</code></td><td>field hexadecimal indicator</td></tr>
+              <tr><td><code>^FW</code></td><td>field orientation and default justification</td></tr>
+              <tr><td><code>^FR</code></td><td>field reverse print</td></tr>
+              <tr><td><code>^FB</code></td><td>field block with wrapping, hanging indent and soft hyphens</td></tr>
+              <tr><td><code>^FX</code></td><td>comment</td></tr>
+              <tr><td><code>^FN</code></td><td>field number for stored formats</td></tr>
+              <tr><td><code>^FP</code></td><td>field parameter: direction and gap</td></tr>
+              <tr><td><code>^FC</code></td><td>clock indicators</td></tr>
+              <tr><td><code>^SO</code></td><td>secondary and tertiary clock offsets</td></tr>
+              <tr><td><code>^SN</code></td><td>serialization data (first value rendered)</td></tr>
+              <tr><td><code>^SF</code></td><td>serialization format (first value rendered)</td></tr>
+              <tr><td><code>^TB</code></td><td>text block</td></tr>
+              <tr><td><code>^CF</code></td><td>change default font</td></tr>
+              <tr><td><code>^A</code></td><td>scalable and bitmap fonts, including ^A@ and aliases</td></tr>
+              <tr><td><code>^CW</code></td><td>font identifier alias</td></tr>
+              <tr><td><code>^CI</code></td><td>international character set and code page</td></tr>
+              <tr><td><code>^CC</code></td><td>change format prefix</td></tr>
+              <tr><td><code>^CT</code></td><td>change control prefix</td></tr>
+              <tr><td><code>^CD</code></td><td>change delimiter</td></tr>
+              <tr><td><code>~CC</code></td><td>change format prefix</td></tr>
+              <tr><td><code>~CT</code></td><td>change control prefix</td></tr>
+              <tr><td><code>~CD</code></td><td>change delimiter</td></tr>
+              <tr><td><code>^GB</code></td><td>graphic box</td></tr>
+              <tr><td><code>^GC</code></td><td>graphic circle</td></tr>
+              <tr><td><code>^GD</code></td><td>graphic diagonal line</td></tr>
+              <tr><td><code>^GE</code></td><td>graphic ellipse</td></tr>
+              <tr><td><code>^GS</code></td><td>graphic symbol (registered, copyright, trademark)</td></tr>
+              <tr><td><code>^GF</code></td><td>graphic field: A, B, C, :Z64: and :B64: with CRC</td></tr>
+              <tr><td><code>~DG</code></td><td>download graphic</td></tr>
+              <tr><td><code>^XG</code></td><td>recall graphic with magnification</td></tr>
+              <tr><td><code>^IM</code></td><td>image move</td></tr>
+              <tr><td><code>^IL</code></td><td>image load</td></tr>
+              <tr><td><code>^ID</code></td><td>image delete</td></tr>
+              <tr><td><code>^IS</code></td><td>image save</td></tr>
+              <tr><td><code>^EG</code></td><td>erase downloaded graphics</td></tr>
+              <tr><td><code>~EG</code></td><td>erase downloaded graphics</td></tr>
+              <tr><td><code>^DF</code></td><td>download (store) format</td></tr>
+              <tr><td><code>^XF</code></td><td>recall stored format</td></tr>
+              <tr><td><code>^BY</code></td><td>barcode field defaults</td></tr>
+              <tr><td><code>^BC</code></td><td>Code 128</td></tr>
+              <tr><td><code>^B3</code></td><td>Code 39</td></tr>
+              <tr><td><code>^B2</code></td><td>Interleaved 2 of 5</td></tr>
+              <tr><td><code>^BQ</code></td><td>QR Code</td></tr>
+              <tr><td><code>^B0</code></td><td>Aztec</td></tr>
+              <tr><td><code>^BO</code></td><td>Aztec</td></tr>
+              <tr><td><code>^B1</code></td><td>Code 11</td></tr>
+              <tr><td><code>^B4</code></td><td>Code 49</td></tr>
+              <tr><td><code>^B5</code></td><td>Planet Code</td></tr>
+              <tr><td><code>^B7</code></td><td>PDF417</td></tr>
+              <tr><td><code>^B8</code></td><td>EAN-8</td></tr>
+              <tr><td><code>^B9</code></td><td>UPC-E</td></tr>
+              <tr><td><code>^BA</code></td><td>Code 93</td></tr>
+              <tr><td><code>^BB</code></td><td>Codablock</td></tr>
+              <tr><td><code>^BD</code></td><td>MaxiCode</td></tr>
+              <tr><td><code>^BE</code></td><td>EAN-13</td></tr>
+              <tr><td><code>^BF</code></td><td>MicroPDF417</td></tr>
+              <tr><td><code>^BI</code></td><td>Industrial 2 of 5</td></tr>
+              <tr><td><code>^BJ</code></td><td>Standard 2 of 5</td></tr>
+              <tr><td><code>^BK</code></td><td>ANSI Codabar</td></tr>
+              <tr><td><code>^BL</code></td><td>LOGMARS</td></tr>
+              <tr><td><code>^BM</code></td><td>MSI</td></tr>
+              <tr><td><code>^BP</code></td><td>Plessey</td></tr>
+              <tr><td><code>^BR</code></td><td>GS1 DataBar</td></tr>
+              <tr><td><code>^BS</code></td><td>UPC/EAN extension</td></tr>
+              <tr><td><code>^BT</code></td><td>TLC39</td></tr>
+              <tr><td><code>^BU</code></td><td>UPC-A</td></tr>
+              <tr><td><code>^BX</code></td><td>Data Matrix</td></tr>
+              <tr><td><code>^BZ</code></td><td>POSTNET</td></tr>
+              <tr><td><code>^PW</code></td><td>print width</td></tr>
+              <tr><td><code>^LL</code></td><td>label length</td></tr>
+              <tr><td><code>^LH</code></td><td>label home</td></tr>
+              <tr><td><code>^LS</code></td><td>label shift</td></tr>
+              <tr><td><code>^LT</code></td><td>label top</td></tr>
+              <tr><td><code>^LR</code></td><td>label reverse print</td></tr>
+              <tr><td><code>^PO</code></td><td>print orientation</td></tr>
+              <tr><td><code>^PM</code></td><td>print mirror</td></tr>
+              <tr><td><code>^MU</code></td><td>set units of measurement</td></tr>
+              <tr><td><code>^JM</code></td><td>set dots per millimetre mode</td></tr>
+              <tr><td><code>^DY</code></td><td>download objects (accepted, nothing stored)</td></tr>
+              <tr><td><code>~DY</code></td><td>download objects (accepted, nothing stored)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Warned, not rendered</h4>
+        <p>These commands are recognized and add a warning, but they do not change the image.</p>
+        <div class="table-wrap">
+          <table class="commands">
+            <thead><tr><th>Command</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>^PA</code></td><td>advanced text properties are not applied</td></tr>
+              <tr><td><code>^FM</code></td><td>multiple field origin locations are not applied</td></tr>
+              <tr><td><code>^TO</code></td><td>object transfer is not applied</td></tr>
+              <tr><td><code>~DB</code></td><td>bitmap font download is not supported</td></tr>
+              <tr><td><code>~DE</code></td><td>encoding table download is not supported</td></tr>
+              <tr><td><code>~DS</code></td><td>scalable font download is not supported</td></tr>
+              <tr><td><code>~DT</code></td><td>TrueType font download is not supported</td></tr>
+              <tr><td><code>~DU</code></td><td>unbounded TrueType font download is not supported</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Ignored printer controls</h4>
+        <p>Printer or device control with no effect on the image.</p>
+        <details class="fold">
+          <summary>Show all 115 commands</summary>
+          <p class="chips"><code>^CM</code> <code>^CO</code> <code>^CV</code> <code>^HG</code> <code>^HH</code> <code>^HV</code> <code>^HW</code> <code>^HY</code> <code>^HZ</code> <code>^JB</code> <code>^JC</code> <code>^JD</code> <code>^JE</code> <code>^JF</code> <code>^JG</code> <code>^JH</code> <code>^JI</code> <code>^JJ</code> <code>^JL</code> <code>^JN</code> <code>^JO</code> <code>^JP</code> <code>^JQ</code> <code>^JR</code> <code>^JS</code> <code>^JT</code> <code>^JU</code> <code>^JW</code> <code>^JX</code> <code>^JZ</code> <code>^KC</code> <code>^KD</code> <code>^KL</code> <code>^KN</code> <code>^KP</code> <code>^LF</code> <code>^MA</code> <code>^MC</code> <code>^MD</code> <code>^MF</code> <code>^MI</code> <code>^ML</code> <code>^MM</code> <code>^MN</code> <code>^MP</code> <code>^MT</code> <code>^NC</code> <code>^ND</code> <code>^NI</code> <code>^NN</code> <code>^NP</code> <code>^NS</code> <code>^NT</code> <code>^PF</code> <code>^PH</code> <code>^PN</code> <code>^PP</code> <code>^PQ</code> <code>^PR</code> <code>^SC</code> <code>^SD</code> <code>^SE</code> <code>^SL</code> <code>^SP</code> <code>^SQ</code> <code>^SR</code> <code>^SS</code> <code>^SX</code> <code>^SZ</code> <code>^WA</code> <code>^WD</code> <code>^WE</code> <code>^WI</code> <code>^WL</code> <code>^WP</code> <code>^WR</code> <code>^WS</code> <code>^XB</code> <code>~HB</code> <code>~HD</code> <code>~HI</code> <code>~HM</code> <code>~HQ</code> <code>~HS</code> <code>~HU</code> <code>~JA</code> <code>~JB</code> <code>~JC</code> <code>~JD</code> <code>~JE</code> <code>~JF</code> <code>~JG</code> <code>~JI</code> <code>~JL</code> <code>~JN</code> <code>~JO</code> <code>~JP</code> <code>~JQ</code> <code>~JR</code> <code>~JS</code> <code>~JX</code> <code>~KB</code> <code>~NC</code> <code>~ND</code> <code>~NR</code> <code>~NT</code> <code>~PH</code> <code>~PP</code> <code>~PR</code> <code>~PS</code> <code>~RO</code> <code>~SD</code> <code>~TA</code> <code>~WC</code> <code>~WQ</code></p>
+        </details>
+
+        <h3 id="barcodes">Barcodes</h3>
+        <p>Every symbology is generated by Labelwright itself. Output was checked by decoding rendered labels with ZXing.Net in the test projects (four orientations each) wherever ZXing can read the symbology.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Symbology</th><th>Commands</th><th>Status</th><th>Verified by an independent decoder</th></tr></thead>
+            <tbody>
+              <tr><td>Code 128 (subsets A/B/C, UCC/EAN modes)</td><td><code>^BC</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>Code 39, LOGMARS</td><td><code>^B3</code>, <code>^BL</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>Interleaved 2 of 5</td><td><code>^B2</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>EAN-13, EAN-8, UPC-A, UPC-E with long guard bars and digits</td><td><code>^BE</code>, <code>^B8</code>, <code>^BU</code>, <code>^B9</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>UPC/EAN add-ons (2 and 5 digits)</td><td><code>^BS</code></td><td>complete</td><td>encoder tests only</td></tr>
+              <tr><td>Code 93</td><td><code>^BA</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>ANSI Codabar</td><td><code>^BK</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>MSI</td><td><code>^BM</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>QR Code (models 1 and 2, Kanji mode)</td><td><code>^BQ</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>Data Matrix (ECC 200, square and rectangular)</td><td><code>^BX</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>PDF417</td><td><code>^B7</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>Aztec</td><td><code>^B0</code>, <code>^BO</code></td><td>complete</td><td>yes</td></tr>
+              <tr><td>MaxiCode (modes 2 to 5, drawn as hexagons with a bullseye, about 1 inch)</td><td><code>^BD</code></td><td>complete</td><td>yes for modes 4 and 5</td></tr>
+              <tr><td>POSTNET, PLANET</td><td><code>^BZ</code>, <code>^B5</code></td><td>partial</td><td>no decoder available</td></tr>
+              <tr><td>Code 11</td><td><code>^B1</code></td><td>partial</td><td>no decoder available</td></tr>
+              <tr><td>Industrial 2 of 5, Standard 2 of 5</td><td><code>^BI</code>, <code>^BJ</code></td><td>partial</td><td>no decoder available</td></tr>
+              <tr><td>Plessey</td><td><code>^BP</code></td><td>partial</td><td>ZXing does not read this variant</td></tr>
+              <tr><td>MaxiCode mode 6</td><td><code>^BD</code></td><td>partial</td><td>no decoder available</td></tr>
+              <tr><td>MicroPDF417</td><td><code>^BF</code></td><td>not supported</td><td></td></tr>
+              <tr><td>GS1 DataBar</td><td><code>^BR</code></td><td>not supported</td><td></td></tr>
+              <tr><td>Code 49, Codablock, TLC39</td><td><code>^B4</code>, <code>^BB</code>, <code>^BT</code></td><td>not supported</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>"Partial" means the encoder follows the symbology specification but no independent decoder confirmed it.</p>
+
+        <h3 id="code-pages">Code pages and fonts</h3>
+        <p><code>^CI</code> selects the character set used to turn <code>^FH</code> hex bytes into text: the Zebra code pages 0 to 13 (with <code>^CI13,s,d,...</code> byte remapping), 27 (CP 1252), 28 (UTF-8), 29 and 30 (UTF-16) and the Windows pages 31, 33, 34, 35 and 36. The double-byte Asian sets (14 to 26) are not available: they add an <code>Unsupported</code> warning and UTF-8 is used.</p>
+        <p>TrueType fonts can be registered on the options and are used by <code>^A@</code> and <code>^CW</code>, by file name (with or without the drive and extension) or by a letter:</p>
+        <div class="code-block"><pre><code>var options = new RenderOptions();
+FontRegistrationStatus status = options.RegisterFont("ARIAL.TTF", File.ReadAllBytes("arial.ttf"));
+options.RegisterFont('X', File.ReadAllBytes("brand.ttf"));
+options.AssignFontLetter('Z', "ARIAL.TTF");
+
+var png = ZplRenderer.RenderPng("^XA^CWQ,E:ARIAL.TTF^FO20,20^AQN,40,40^FDHello^FS^FO20,80^A@N,40,40,E:ARIAL.TTF^FDHello^FS^XZ", options);</code></pre></div>
+        <p><code>RegisterFont</code> returns a <code>FontRegistrationStatus</code> and does not throw on bad font data:</p>
+        <p class="chips"><code>Registered</code> <code>InvalidName</code> <code>Empty</code> <code>TooLarge</code> <code>TooManyFonts</code> <code>TooManyGlyphs</code> <code>UnsupportedCollection</code> <code>UnsupportedOutlines</code> <code>Malformed</code> <code>InvalidMetrics</code></p>
+        <p>Only TrueType outlines are accepted (no collections, no CFF). A font name that was not registered adds an <code>UnsupportedFont</code> warning and font 0 is used.</p>
+      </section>
+
+      <section id="cli">
+        <h2>Command line</h2>
+        <p>The CLI reads a ZPL file and writes one PNG per label, named after the output prefix.</p>
+        <div class="code-block"><pre><code>labelwright label.zpl out/label --dpmm 8 --width 812 --height 1218</code></pre></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Argument</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>input.zpl</code></td><td>the ZPL file to read</td></tr>
+              <tr><td><code>output-prefix</code></td><td>prefix for the PNG files, label N is written to <code>&lt;prefix&gt;-N.png</code> and each path is printed</td></tr>
+              <tr><td><code>--dpmm N</code></td><td>dots per millimetre</td></tr>
+              <tr><td><code>--width N</code></td><td>label width in dots, used when the input has no <code>^PW</code></td></tr>
+              <tr><td><code>--height N</code></td><td>label height in dots, used when the input has no <code>^LL</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Warnings are printed to standard error. Exit codes: <code>0</code> on success, <code>64</code> for invalid arguments (the usage line is printed), <code>2</code> when a render limit is exceeded and <code>1</code> for file errors.</p>
+      </section>
+
+      <section id="server">
+        <h2>HTTP server</h2>
+        <p><code>src/Labelwright.Server</code> is an ASP.NET Core minimal API (.NET 10, Native AOT, one small binary).</p>
+
+        <h3 id="endpoints">Endpoints</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>POST /v1/render</code></td><td>raw ZPL in the body. Query: <code>dpmm</code> (6, 8, 12, 24), <code>width</code> and <code>height</code> (with a <code>mm</code>, <code>in</code> or <code>dots</code> suffix, or a separate <code>unit</code>), <code>index</code> (label number, default 0). <code>Accept: image/png</code> (default) returns one PNG, <code>Accept: application/json</code> returns every label as base64 plus the warnings</td></tr>
+              <tr><td><code>POST /v1/printers/{dpmm}dpmm/labels/{width}x{height}/{index}/</code></td><td>same URL shape as Labelary (inches), so existing integrations can switch by changing the host</td></tr>
+              <tr><td><code>GET /v1/printers/{dpmm}dpmm/labels/{width}x{height}/{index}/{zpl}</code></td><td>the GET form with the ZPL in the path</td></tr>
+              <tr><td><code>GET /healthz</code>, <code>GET /</code></td><td>health check, name, version and limits</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block"><pre><code>curl -X POST "http://localhost:8080/v1/render?dpmm=8&amp;width=4in&amp;height=6in" --data-binary @label.zpl -o label.png</code></pre></div>
+        <p>PNG responses carry <code>X-Total-Count</code> and <code>X-Warnings-Count</code>. Errors are short <code>application/problem+json</code> documents, never a stack trace:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Status</th><th>Cause</th></tr></thead>
+            <tbody>
+              <tr><td><code>400</code></td><td>bad parameters</td></tr>
+              <tr><td><code>406</code></td><td>unsupported <code>Accept</code> header</td></tr>
+              <tr><td><code>408</code></td><td>request body not received in time</td></tr>
+              <tr><td><code>413</code></td><td>body too large</td></tr>
+              <tr><td><code>422</code></td><td>render limit exceeded</td></tr>
+              <tr><td><code>429</code></td><td>rate limit exceeded or render queue full</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Request bodies and URLs are never logged. Responses carry <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>Content-Security-Policy</code>, <code>Referrer-Policy</code>, <code>X-Frame-Options</code> and <code>Cache-Control: no-store</code>.</p>
+
+        <h3 id="env">Configuration</h3>
+        <p>Configuration is by environment variables, all optional.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>LABELWRIGHT_MAX_BODY_BYTES</code></td><td>262144</td><td>largest accepted request body</td></tr>
+              <tr><td><code>LABELWRIGHT_TIMEOUT_MS</code></td><td>2000</td><td>per-request render timeout, enforced through the cancellation token</td></tr>
+              <tr><td><code>LABELWRIGHT_MAX_CONCURRENCY</code></td><td>CPU count</td><td>renders running at once</td></tr>
+              <tr><td><code>LABELWRIGHT_BODY_TIMEOUT_MS</code></td><td>5000</td><td>total time allowed to receive a request body, 408 when exceeded. The body is read before a render slot is taken, so slow uploads never occupy one</td></tr>
+              <tr><td><code>LABELWRIGHT_QUEUE_LIMIT</code></td><td>8</td><td>requests waiting for a render slot before a 429</td></tr>
+              <tr><td><code>LABELWRIGHT_RATE_LIMIT_PER_MINUTE</code></td><td>120</td><td>per client, 0 turns it off</td></tr>
+              <tr><td><code>LABELWRIGHT_TRUSTED_PROXY_HEADER</code></td><td>empty (off)</td><td>header that carries the client address (for example <code>Fly-Client-IP</code>) for rate limiting. Only safe behind a proxy that overwrites this header on every request, see the <a href="#server-security">security notes</a></td></tr>
+              <tr><td><code>LABELWRIGHT_CORS_ORIGINS</code></td><td>empty (CORS off)</td><td>comma separated origins or <code>*</code></td></tr>
+              <tr><td><code>LABELWRIGHT_MAX_LABELS</code>, <code>LABELWRIGHT_MAX_WIDTH_DOTS</code>, <code>LABELWRIGHT_MAX_HEIGHT_DOTS</code>, <code>LABELWRIGHT_MAX_TOTAL_PIXELS</code></td><td>20, 4096, 8192, 16000000</td><td>render limits</td></tr>
+              <tr><td><code>LABELWRIGHT_MAX_CONNECTIONS</code>, <code>LABELWRIGHT_MAX_REQUEST_LINE_BYTES</code></td><td>1000, 16384</td><td>Kestrel limits</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="server-security">Security notes</h3>
+        <ul class="plain">
+          <li>Rate limiting is per client address. By default that is the connection address and request headers are ignored. <code>LABELWRIGHT_TRUSTED_PROXY_HEADER</code> makes the server read the client address from the named header instead, which is only safe when every request reaches the server through a proxy that overwrites that header (Fly.io does this for <code>Fly-Client-IP</code>, and <code>fly.toml</code> enables it for that reason). Never set it on a server that is reachable directly: any client could then pick its own address and bypass the limiter. A header value that is not a valid IP address is ignored and the connection address is used.</li>
+          <li>IPv6 clients are grouped by their /64 prefix for rate limiting, since a single subscriber normally controls a whole /64.</li>
+          <li>Request bodies are read in full, with a total deadline (<code>LABELWRIGHT_BODY_TIMEOUT_MS</code>) and a minimum data rate, before the concurrency limiter hands out a render slot. Slow or stalled uploads therefore cannot lock out rendering.</li>
+          <li>The server project suppresses NuGet advisory GHSA-p3jp-9v83-76w9 (the .NET Brotli decoder out-of-bounds write, CVE-2026-111497). The advisory only applies to applications that decompress attacker-controlled Brotli data, for example through ASP.NET Core request decompression or HttpClient automatic decompression. This server does not: it registers no request decompression or response compression middleware, makes no outgoing HTTP calls and does not call the Brotli APIs; the only decompression in the code base is zlib for <code>^GF</code> graphic data. Revisit the suppression when the runtime packages are updated.</li>
+        </ul>
+      </section>
+
+      <section id="deploy">
+        <h2>Deployment</h2>
+
+        <h3 id="docker">Docker</h3>
+        <div class="code-block"><pre><code>docker build -t labelwright .
+docker run --rm -p 8080:8080 --read-only --cap-drop ALL labelwright
+curl http://localhost:8080/healthz</code></pre></div>
+        <p>The image is a multi-stage Native AOT build on Alpine (musl), runs as a non-root user, needs no writable filesystem and has a <code>HEALTHCHECK</code> on <code>/healthz</code>. Pass the <a href="#env">variables above</a> with <code>-e</code>. Tagged releases publish a multi-arch (amd64, arm64) image to GHCR through <code>.github/workflows/release.yml</code>.</p>
+
+        <h3 id="fly">Fly.io</h3>
+        <p><code>fly.toml</code> describes one <code>shared-cpu-1x</code> machine with 256 MB that stops when idle and starts on the first request, with the <code>/healthz</code> check, connection concurrency limits and the <code>Fly-Client-IP</code> header trusted for rate limiting.</p>
+        <div class="code-block"><pre><code>fly launch --copy-config --no-deploy
+fly deploy</code></pre></div>
+        <p>Change the <code>app</code> name in <code>fly.toml</code> first, app names are global on Fly.io.</p>
+      </section>
+
+      <section id="security">
+        <h2>Security model</h2>
+        <p>Input is treated as untrusted. <code>RenderPng</code> and <code>Render</code> throw only <code>ZplLimitException</code>, and only when a configured limit is exceeded:</p>
+        <ul class="plain">
+          <li>input length, label count, label width, height and total pixels</li>
+          <li>fields per label, field data length, <code>^GF</code> bytes</li>
+          <li>stored formats and graphics (count and bytes), field variables, warnings and the memory a result may hold</li>
+          <li>a total work budget that bounds CPU time, so repeated huge commands cannot hang the process</li>
+        </ul>
+        <p>Every number read from the input is clamped and reported as a warning when it was out of range. <code>^GF</code> output is bounded by the clamped declared size, so decompression bombs cannot expand. Stored objects exist only for the duration of one call. There is no file, network, environment or reflection access, no recursion on input and no <code>unsafe</code> code.</p>
+      </section>
+
+      <section id="browser-demo">
+        <h2>Browser demo</h2>
+        <p>The <a href="./">demo</a> is a static page where rendering runs entirely in the browser through WebAssembly: nothing is uploaded. It has sample labels, density and size controls, a live preview, the warnings and a PNG download. Its source is in <code>web/</code>.</p>
+        <div class="code-block"><pre><code>dotnet publish web/Demo.csproj -c Release -o out</code></pre></div>
+        <p>Serve <code>out/wwwroot</code> with any static file server. All URLs are relative, so it also works under a project path on GitHub Pages (<code>.github/workflows/pages.yml</code> publishes it).</p>
+      </section>
+
+      <section id="build">
+        <h2>Build from source</h2>
+        <div class="code-block"><pre><code>dotnet build
+dotnet test Labelwright.sln</code></pre></div>
+      </section>
+
+      <section id="license">
+        <h2>License and fonts</h2>
+        <p>MIT (the bundled fonts keep their own OFL 1.1 licenses).</p>
+        <p>Text is rasterized from two embedded fonts, both under the SIL Open Font License 1.1:</p>
+        <ul class="plain">
+          <li>IBM Plex Sans Condensed Bold (scalable font 0)</li>
+          <li>Roboto Mono Regular (bitmap fonts A to H)</li>
+        </ul>
+        <p>The license texts ship in the NuGet package under <code>licenses/</code> and live in <code>src/Labelwright/Text/Fonts/</code>. The PDF417 and MaxiCode tables are derived from ZXing (Apache 2.0). See <a href="https://github.com/yigitbozyaka/labelwright/blob/main/THIRD-PARTY-NOTICES" target="_blank" rel="noopener">THIRD-PARTY-NOTICES</a>, which also ships in the NuGet package.</p>
+      </section>
+
+      <footer class="doc-footer">
+        <a href="./">Back to the demo</a>
+        <a href="https://github.com/yigitbozyaka/labelwright" target="_blank" rel="noopener">Source on GitHub</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

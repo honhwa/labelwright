@@ -1187,3 +1187,19 @@ option {
     min-width: 44px;
   }
 }
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+
+.nav-link:hover {
+  background: var(--hover);
+}
