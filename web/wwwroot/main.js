@@ -6,6 +6,9 @@ const lineHeight = 20;
 const stagePadding = 72;
 const maximumFitZoom = 2;
 const zoomSteps = [0.1, 0.15, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
+const starEndpoint = 'https://api.github.com/repos/yigitbozyaka/labelwright';
+const starCacheKey = 'stars';
+const starCacheMilliseconds = 5 * 60 * 1000;
 const presets = {
   '4x6in': { width: 4, height: 6, unit: 'in' },
   '4x4in': { width: 4, height: 4, unit: 'in' },
@@ -32,6 +35,9 @@ const elements = {
   unit: byId('unit'),
   download: byId('download'),
   downloadMobile: byId('download-mobile'),
+  print: byId('print'),
+  printMobile: byId('print-mobile'),
+  toast: byId('toast'),
   stage: byId('stage'),
   canvas: byId('canvas'),
   overlayLoading: byId('overlay-loading'),
@@ -60,6 +66,8 @@ const elements = {
   warningSummary: byId('warning-summary'),
   warningPanel: byId('warning-panel'),
   warnings: byId('warnings'),
+  starCount: byId('star-count'),
+  starNumber: byId('star-number'),
   tabs: document.querySelectorAll('[role="tab"]'),
 };
 
@@ -78,6 +86,8 @@ const state = {
   generation: 0,
   lineCount: 0,
   allowTab: false,
+  toastTimer: 0,
+  printing: false,
 };
 
 function systemPrefersDark() {
@@ -399,6 +409,8 @@ async function draw() {
 function setDownloadEnabled(enabled) {
   elements.download.disabled = !enabled;
   elements.downloadMobile.disabled = !enabled;
+  elements.print.disabled = !enabled;
+  elements.printMobile.disabled = !enabled;
 }
 
 async function render() {
@@ -462,7 +474,10 @@ async function render() {
 
 function scheduleRender() {
   window.clearTimeout(state.timer);
-  state.timer = window.setTimeout(render, debounceMilliseconds);
+  state.timer = window.setTimeout(() => {
+    state.timer = 0;
+    render();
+  }, debounceMilliseconds);
 }
 
 function download() {
@@ -478,6 +493,222 @@ function download() {
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function showToast(message, isError) {
+  window.clearTimeout(state.toastTimer);
+  elements.toast.textContent = message;
+  elements.toast.classList.toggle('error', Boolean(isError));
+  elements.toast.hidden = false;
+  state.toastTimer = window.setTimeout(() => {
+    elements.toast.hidden = true;
+  }, 4000);
+}
+
+async function flushRender() {
+  if (state.timer) {
+    window.clearTimeout(state.timer);
+    state.timer = 0;
+    await render();
+  }
+}
+
+function decodeDimensions(bytes) {
+  return createImageBitmap(new Blob([bytes], { type: 'image/png' })).then((bitmap) => {
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return size;
+  });
+}
+
+function formatMillimetres(value) {
+  return String(Math.round(value * 100) / 100);
+}
+
+async function collectPages() {
+  const pages = [];
+  for (let index = 0; index < state.labelCount; index++) {
+    const bytes = new Uint8Array(state.exports.Demo.Interop.GetPng(index));
+    if (bytes.length === 0) {
+      continue;
+    }
+
+    const size = await decodeDimensions(bytes);
+    pages.push({
+      bytes,
+      widthMm: formatMillimetres(size.width / state.dpmm),
+      heightMm: formatMillimetres(size.height / state.dpmm),
+    });
+  }
+
+  return pages;
+}
+
+function buildPrintDocument(pages, urls) {
+  const rules = pages.map((page, index) => '@page p' + index + '{size:' + page.widthMm + 'mm ' + page.heightMm + 'mm;margin:0}');
+  const first = pages[0];
+  const sheets = pages.map((page, index) => '<div class="sheet p' + index + '"><img alt="" src="' + urls[index] + '"></div>');
+  const placement = pages.map((page, index) => '.p' + index + '{page:p' + index + ';width:' + page.widthMm + 'mm;height:' + page.heightMm + 'mm}');
+  return '<!doctype html><html><head><meta charset="utf-8"><title>Labels</title><style>'
+    + '@page{size:' + first.widthMm + 'mm ' + first.heightMm + 'mm;margin:0}'
+    + rules.join('')
+    + 'html,body{margin:0;padding:0;background:#fff}'
+    + '.sheet{overflow:hidden;break-after:page;page-break-after:always}'
+    + '.sheet:last-child{break-after:auto;page-break-after:auto}'
+    + 'img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}'
+    + placement.join('')
+    + '</style></head><body>' + sheets.join('') + '</body></html>';
+}
+
+function waitForImages(frameDocument) {
+  return Promise.all(Array.from(frameDocument.images).map((image) => image.decode().catch(() => undefined)));
+}
+
+async function printLabels() {
+  if (state.printing || !state.exports) {
+    return;
+  }
+
+  state.printing = true;
+  let frame = null;
+  let urls = [];
+  const cleanup = () => {
+    if (frame) {
+      frame.remove();
+      frame = null;
+    }
+
+    for (const url of urls) {
+      URL.revokeObjectURL(url);
+    }
+
+    urls = [];
+    state.printing = false;
+  };
+
+  try {
+    await flushRender();
+    if (!state.png || state.labelCount === 0) {
+      showToast('Nothing to print yet. Render a label first.', true);
+      state.printing = false;
+      return;
+    }
+
+    const pages = await collectPages();
+    if (pages.length === 0) {
+      showToast('Nothing to print yet. Render a label first.', true);
+      state.printing = false;
+      return;
+    }
+
+    urls = pages.map((page) => URL.createObjectURL(new Blob([page.bytes], { type: 'image/png' })));
+    frame = document.createElement('iframe');
+    frame.className = 'print-frame';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.tabIndex = -1;
+    const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    frame.srcdoc = buildPrintDocument(pages, urls);
+    document.body.append(frame);
+    await loaded;
+    await waitForImages(frame.contentDocument);
+    frame.contentWindow.addEventListener('afterprint', () => window.setTimeout(cleanup, 0), { once: true });
+    window.setTimeout(cleanup, 120000);
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  } catch (error) {
+    cleanup();
+    showToast('Printing failed: ' + (error && error.message ? error.message : String(error)), true);
+  }
+}
+
+function handlePrintShortcut(event) {
+  if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'p' && state.png) {
+    event.preventDefault();
+    printLabels();
+  }
+}
+
+function formatStars(count) {
+  if (count < 1000) {
+    return String(count);
+  }
+
+  const thousands = count / 1000;
+  const text = thousands < 10 ? (Math.floor(thousands * 10) / 10).toFixed(1).replace(/\.0$/, '') : String(Math.floor(thousands));
+  return text + 'k';
+}
+
+function showStars(count) {
+  if (!Number.isFinite(count) || count < 0) {
+    elements.starCount.hidden = true;
+    return;
+  }
+
+  elements.starNumber.textContent = formatStars(count);
+  elements.starCount.hidden = false;
+  elements.starCount.parentElement.setAttribute('aria-label', 'Star on GitHub, ' + count + (count === 1 ? ' star' : ' stars'));
+}
+
+function readStarCache() {
+  try {
+    const cached = JSON.parse(window.localStorage.getItem(starCacheKey));
+    if (cached && Number.isFinite(cached.count) && Number.isFinite(cached.time)) {
+      return cached;
+    }
+  } catch (error) {
+    return null;
+  }
+
+  return null;
+}
+
+function writeStarCache(count) {
+  try {
+    window.localStorage.setItem(starCacheKey, JSON.stringify({ count, time: Date.now() }));
+  } catch (error) {
+    return;
+  }
+}
+
+async function refreshStars() {
+  const cached = readStarCache();
+  if (cached && Date.now() - cached.time < starCacheMilliseconds) {
+    showStars(cached.count);
+    return;
+  }
+
+  try {
+    const response = await fetch(starEndpoint, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) {
+      showStars(NaN);
+      return;
+    }
+
+    const data = await response.json();
+    const count = Number(data.stargazers_count);
+    if (Number.isFinite(count)) {
+      writeStarCache(count);
+    }
+
+    showStars(count);
+  } catch (error) {
+    showStars(NaN);
+  }
+}
+
+function wireStars() {
+  refreshStars();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      refreshStars();
+    }
+  });
+
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      refreshStars();
+    }
+  }, starCacheMilliseconds);
 }
 
 function wireDivider() {
@@ -570,6 +801,9 @@ elements.width.addEventListener('input', scheduleRender);
 elements.height.addEventListener('input', scheduleRender);
 elements.download.addEventListener('click', download);
 elements.downloadMobile.addEventListener('click', download);
+elements.print.addEventListener('click', printLabels);
+elements.printMobile.addEventListener('click', printLabels);
+document.addEventListener('keydown', handlePrintShortcut);
 
 elements.prev.addEventListener('click', () => {
   state.labelIndex = Math.max(0, state.labelIndex - 1);
@@ -614,6 +848,7 @@ new ResizeObserver(() => {
 }).observe(elements.stage);
 
 wireDivider();
+wireStars();
 loadSample(samples[0].id);
 showOverlay('loading');
 setDownloadEnabled(false);
