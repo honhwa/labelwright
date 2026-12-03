@@ -8,6 +8,8 @@ internal static class ScanlineFiller
 {
     private const int SubRowsPerPixel = 8;
     private const float CoordinateLimit = 1_000_000f;
+    private const int MaxBandCrossings = 2_000_000;
+    private const long CrossingCost = 8;
 
     public static byte[] Fill(EdgeList edges, int width, int height, float coverageThreshold)
     {
@@ -18,93 +20,67 @@ internal static class ScanlineFiller
             return bits;
         }
 
+        var budget = WorkBudget.Current;
         var subRowCount = height * SubRowsPerPixel;
-        var offsets = BufferPools.Ints.Rent(subRowCount + 1);
-        var cursors = BufferPools.Ints.Rent(subRowCount);
+        var rowCounts = BufferPools.Ints.Rent(subRowCount + 1);
+        var bandOffsets = BufferPools.Ints.Rent(subRowCount + 1);
+        var cursors = BufferPools.Ints.Rent(subRowCount + 1);
         var coverage = BufferPools.Floats.Rent(width);
         float[]? crossingX = null;
         int[]? crossingDirection = null;
         var crossingUsed = 0;
         try
         {
-            Array.Clear(offsets, 0, subRowCount + 1);
+            Array.Clear(rowCounts, 0, subRowCount + 1);
             for (var e = 0; e < edges.Count; e++)
             {
                 if (TryGetRowRange(edges, e, subRowCount, out var firstRow, out var lastRow))
                 {
-                    for (var row = firstRow; row <= lastRow; row++)
-                    {
-                        offsets[row + 1]++;
-                    }
+                    rowCounts[firstRow]++;
+                    rowCounts[lastRow + 1]--;
                 }
             }
 
+            long totalCrossings = 0;
+            var running = 0;
             for (var row = 0; row < subRowCount; row++)
             {
-                offsets[row + 1] += offsets[row];
+                running += rowCounts[row];
+                rowCounts[row] = running;
+                totalCrossings += running;
             }
 
-            var crossingCount = offsets[subRowCount];
-            crossingUsed = crossingCount;
-            crossingX = BufferPools.Floats.Rent(crossingCount);
-            crossingDirection = BufferPools.Ints.Rent(crossingCount);
-            Array.Copy(offsets, cursors, subRowCount);
-            for (var e = 0; e < edges.Count; e++)
-            {
-                if (!TryGetRowRange(edges, e, subRowCount, out var firstRow, out var lastRow))
-                {
-                    continue;
-                }
+            budget?.Spend((totalCrossings * CrossingCost) + subRowCount);
 
-                var x0 = edges.X0(e);
-                var y0 = edges.Y0(e);
-                var x1 = edges.X1(e);
-                var y1 = edges.Y1(e);
-                var direction = y1 > y0 ? 1 : -1;
-                var slope = (x1 - x0) / (y1 - y0);
-                for (var row = firstRow; row <= lastRow; row++)
-                {
-                    var sampleY = (row + 0.5f) / SubRowsPerPixel;
-                    var slot = cursors[row]++;
-                    crossingX[slot] = x0 + (sampleY - y0) * slope;
-                    crossingDirection[slot] = direction;
-                }
+            var largestBand = 0;
+            var pixelRow = 0;
+            while (pixelRow < height)
+            {
+                var bandEnd = NextBandEnd(rowCounts, pixelRow, height, out var bandCrossings);
+                largestBand = Math.Max(largestBand, bandCrossings);
+                pixelRow = bandEnd;
             }
 
-            for (var pixelRow = 0; pixelRow < height; pixelRow++)
+            crossingX = BufferPools.Floats.Rent(largestBand);
+            crossingDirection = BufferPools.Ints.Rent(largestBand);
+            crossingUsed = largestBand;
+
+            pixelRow = 0;
+            while (pixelRow < height)
             {
-                Array.Clear(coverage, 0, width);
-                for (var sub = 0; sub < SubRowsPerPixel; sub++)
-                {
-                    var row = pixelRow * SubRowsPerPixel + sub;
-                    var start = offsets[row];
-                    var length = offsets[row + 1] - start;
-                    if (length < 2)
-                    {
-                        continue;
-                    }
-
-                    Array.Sort(crossingX, crossingDirection, start, length);
-                    var winding = 0;
-                    for (var i = start; i < start + length - 1; i++)
-                    {
-                        winding += crossingDirection[i];
-                        if (winding != 0)
-                        {
-                            AddSpan(coverage, width, crossingX[i], crossingX[i + 1]);
-                        }
-                    }
-                }
-
-                WriteRow(bits, pixelRow * stride, coverage, width, coverageThreshold);
+                var bandEnd = NextBandEnd(rowCounts, pixelRow, height, out _);
+                FillBand(edges, rowCounts, bandOffsets, cursors, crossingX, crossingDirection, coverage, bits, stride, width, subRowCount, pixelRow, bandEnd, coverageThreshold, budget);
+                pixelRow = bandEnd;
             }
         }
         finally
         {
-            Array.Clear(offsets, 0, subRowCount + 1);
-            Array.Clear(cursors, 0, subRowCount);
+            Array.Clear(rowCounts, 0, subRowCount + 1);
+            Array.Clear(bandOffsets, 0, subRowCount + 1);
+            Array.Clear(cursors, 0, subRowCount + 1);
             Array.Clear(coverage, 0, width);
-            BufferPools.Ints.Return(offsets);
+            BufferPools.Ints.Return(rowCounts);
+            BufferPools.Ints.Return(bandOffsets);
             BufferPools.Ints.Return(cursors);
             BufferPools.Floats.Return(coverage);
             if (crossingX != null)
@@ -121,6 +97,100 @@ internal static class ScanlineFiller
         }
 
         return bits;
+    }
+
+    private static int NextBandEnd(int[] rowCounts, int firstPixelRow, int height, out int bandCrossings)
+    {
+        bandCrossings = 0;
+        var pixelRow = firstPixelRow;
+        while (pixelRow < height)
+        {
+            var rowTotal = 0L;
+            for (var sub = 0; sub < SubRowsPerPixel; sub++)
+            {
+                rowTotal += rowCounts[(pixelRow * SubRowsPerPixel) + sub];
+            }
+
+            if (pixelRow > firstPixelRow && bandCrossings + rowTotal > MaxBandCrossings)
+            {
+                break;
+            }
+
+            bandCrossings += (int)rowTotal;
+            pixelRow++;
+        }
+
+        return pixelRow;
+    }
+
+    private static void FillBand(EdgeList edges, int[] rowCounts, int[] bandOffsets, int[] cursors, float[] crossingX, int[] crossingDirection, float[] coverage, byte[] bits, int stride, int width, int subRowCount, int firstPixelRow, int endPixelRow, float coverageThreshold, WorkBudget? budget)
+    {
+        var firstSub = firstPixelRow * SubRowsPerPixel;
+        var subCount = ((endPixelRow - firstPixelRow) * SubRowsPerPixel);
+        bandOffsets[0] = 0;
+        for (var i = 0; i < subCount; i++)
+        {
+            bandOffsets[i + 1] = bandOffsets[i] + rowCounts[firstSub + i];
+        }
+
+        Array.Copy(bandOffsets, cursors, subCount);
+        for (var e = 0; e < edges.Count; e++)
+        {
+            if (!TryGetRowRange(edges, e, subRowCount, out var firstRow, out var lastRow))
+            {
+                continue;
+            }
+
+            firstRow = Math.Max(firstRow, firstSub);
+            lastRow = Math.Min(lastRow, firstSub + subCount - 1);
+            if (firstRow > lastRow)
+            {
+                continue;
+            }
+
+            var x0 = edges.X0(e);
+            var y0 = edges.Y0(e);
+            var x1 = edges.X1(e);
+            var y1 = edges.Y1(e);
+            var direction = y1 > y0 ? 1 : -1;
+            var slope = (x1 - x0) / (y1 - y0);
+            for (var row = firstRow; row <= lastRow; row++)
+            {
+                var sampleY = (row + 0.5f) / SubRowsPerPixel;
+                var slot = cursors[row - firstSub]++;
+                crossingX[slot] = x0 + (sampleY - y0) * slope;
+                crossingDirection[slot] = direction;
+            }
+        }
+
+        for (var pixelRow = firstPixelRow; pixelRow < endPixelRow; pixelRow++)
+        {
+            budget?.Spend(1);
+            Array.Clear(coverage, 0, width);
+            for (var sub = 0; sub < SubRowsPerPixel; sub++)
+            {
+                var row = ((pixelRow - firstPixelRow) * SubRowsPerPixel) + sub;
+                var start = bandOffsets[row];
+                var length = bandOffsets[row + 1] - start;
+                if (length < 2)
+                {
+                    continue;
+                }
+
+                Array.Sort(crossingX, crossingDirection, start, length);
+                var winding = 0;
+                for (var i = start; i < start + length - 1; i++)
+                {
+                    winding += crossingDirection[i];
+                    if (winding != 0)
+                    {
+                        AddSpan(coverage, width, crossingX[i], crossingX[i + 1]);
+                    }
+                }
+            }
+
+            WriteRow(bits, pixelRow * stride, coverage, width, coverageThreshold);
+        }
     }
 
     private static bool TryGetRowRange(EdgeList edges, int index, int subRowCount, out int firstRow, out int lastRow)

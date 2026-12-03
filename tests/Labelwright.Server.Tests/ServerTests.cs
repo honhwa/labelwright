@@ -193,6 +193,69 @@ public class ServerTests
         Assert.Equal(HttpStatusCode.TooManyRequests, (await trusted.Client.SendAsync(fifth)).StatusCode);
     }
 
+    [Fact]
+    public async Task ForwardedHeaderWithGarbageFallsBackToTheConnection()
+    {
+        await using var server = await ServerHarness.StartAsync(new ServerSettings { RateLimitPerMinute = 1, TrustedProxyHeader = "Fly-Client-IP" });
+        HttpRequestMessage first = Post("/v1/render", Simple);
+        first.Headers.Add("Fly-Client-IP", "not-an-address-1");
+        HttpRequestMessage second = Post("/v1/render", Simple);
+        second.Headers.Add("Fly-Client-IP", "not-an-address-2");
+        Assert.Equal(HttpStatusCode.OK, (await server.Client.SendAsync(first)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await server.Client.SendAsync(second)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Ipv6AddressesInTheSameSlash64ShareABucket()
+    {
+        await using var server = await ServerHarness.StartAsync(new ServerSettings { RateLimitPerMinute = 1, TrustedProxyHeader = "Fly-Client-IP" });
+        HttpRequestMessage first = Post("/v1/render", Simple);
+        first.Headers.Add("Fly-Client-IP", "2001:db8:1:2::1");
+        HttpRequestMessage second = Post("/v1/render", Simple);
+        second.Headers.Add("Fly-Client-IP", "2001:db8:1:2:ffff:ffff:ffff:ffff");
+        HttpRequestMessage other = Post("/v1/render", Simple);
+        other.Headers.Add("Fly-Client-IP", "2001:db8:1:3::1");
+        Assert.Equal(HttpStatusCode.OK, (await server.Client.SendAsync(first)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await server.Client.SendAsync(second)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await server.Client.SendAsync(other)).StatusCode);
+    }
+
+    [Fact]
+    public async Task ResponsesCarryStrictTransportSecurity()
+    {
+        await using var server = await ServerHarness.StartAsync();
+        HttpResponseMessage response = await server.Client.GetAsync("/healthz");
+        Assert.Equal("max-age=31536000; includeSubDomains", response.Headers.GetValues("Strict-Transport-Security").Single());
+        HttpResponseMessage problem = await server.Client.SendAsync(Post("/v1/render?dpmm=9", Simple));
+        Assert.True(problem.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Fact]
+    public async Task SlowBodiesDoNotBlockOtherRequestsAndTimeOut()
+    {
+        var settings = new ServerSettings { MaxConcurrency = 1, QueueLimit = 0, RateLimitPerMinute = 0, BodyTimeoutMilliseconds = 800 };
+        await using var server = await ServerHarness.StartAsync(settings);
+        var stalled = new Task<HttpResponseMessage>[3];
+        for (int i = 0; i < stalled.Length; i++)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/v1/render") { Content = new StallingContent(100_000) };
+            stalled[i] = server.Client.SendAsync(request);
+        }
+
+        await Task.Delay(200);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        HttpResponseMessage healthy = await server.Client.SendAsync(Post("/v1/render", Simple));
+        watch.Stop();
+        Assert.Equal(HttpStatusCode.OK, healthy.StatusCode);
+        Assert.True(watch.ElapsedMilliseconds < 700, "healthy request took " + watch.ElapsedMilliseconds + " ms");
+
+        foreach (Task<HttpResponseMessage> task in stalled)
+        {
+            HttpResponseMessage response = await task.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Equal(HttpStatusCode.RequestTimeout, response.StatusCode);
+        }
+    }
+
     [Theory]
     [InlineData("/v1/render?dpmm=9")]
     [InlineData("/v1/render?dpmm=abc")]
@@ -279,6 +342,29 @@ public class ServerTests
         Assert.Equal(1, settings.MaxConcurrency);
         Assert.Equal(new[] { "https://a.example", "https://b.example" }, settings.CorsOrigins);
         Assert.Equal("Fly-Client-IP", settings.TrustedProxyHeader);
+    }
+
+    private sealed class StallingContent : HttpContent
+    {
+        private readonly long declaredLength;
+
+        public StallingContent(long declaredLength)
+        {
+            this.declaredLength = declaredLength;
+        }
+
+        protected override async Task SerializeToStreamAsync(System.IO.Stream stream, System.Net.TransportContext? context)
+        {
+            await stream.WriteAsync(new byte[] { (byte)'^', (byte)'X' });
+            await stream.FlushAsync();
+            await Task.Delay(Timeout.Infinite);
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = declaredLength;
+            return true;
+        }
     }
 
     private sealed class ThrowingEngine : IRenderEngine

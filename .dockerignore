@@ -12,3 +12,5 @@ assets/
 .dockerignore
 Dockerfile
 fly.toml
+.env*
+.vercel

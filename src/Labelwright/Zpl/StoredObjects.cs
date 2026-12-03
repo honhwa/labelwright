@@ -32,9 +32,34 @@ internal sealed class StoredObjects
 
     public int GraphicCount => graphics.Count;
 
+    private static string StripControlCharacters(string text)
+    {
+        int index = 0;
+        while (index < text.Length && !char.IsControl(text[index]))
+        {
+            index++;
+        }
+
+        if (index == text.Length)
+        {
+            return text;
+        }
+
+        var builder = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            if (!char.IsControl(c))
+            {
+                builder.Append(c);
+            }
+        }
+
+        return builder.ToString();
+    }
+
     public static string NormalizeName(string reference, string defaultExtension)
     {
-        string name = reference.Trim();
+        string name = StripControlCharacters(reference).Trim();
         int colon = name.IndexOf(':');
         if (colon >= 0 && colon <= 1)
         {

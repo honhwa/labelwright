@@ -1,4 +1,6 @@
 using System;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
@@ -63,19 +65,32 @@ internal static class Hardening
     {
         if (settings.TrustedProxyHeader.Length > 0)
         {
-            string? forwarded = context.Request.Headers[settings.TrustedProxyHeader].ToString();
-            if (!string.IsNullOrWhiteSpace(forwarded))
+            string forwarded = context.Request.Headers[settings.TrustedProxyHeader].ToString().Trim();
+            if (forwarded.Length > 0 && forwarded.Length <= 64 && IPAddress.TryParse(forwarded, out IPAddress? parsed))
             {
-                int comma = forwarded.IndexOf(',');
-                string first = (comma >= 0 ? forwarded.Substring(0, comma) : forwarded).Trim();
-                if (first.Length > 0 && first.Length <= 64)
-                {
-                    return first;
-                }
+                return Normalize(parsed);
             }
         }
 
-        return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        IPAddress? remote = context.Connection.RemoteIpAddress;
+        return remote == null ? "unknown" : Normalize(remote);
+    }
+
+    public static string Normalize(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (address.AddressFamily != AddressFamily.InterNetworkV6)
+        {
+            return address.ToString();
+        }
+
+        byte[] bytes = address.GetAddressBytes();
+        Array.Clear(bytes, 8, 8);
+        return new IPAddress(bytes).ToString() + "/64";
     }
 
     public static void UseSecurityHeaders(WebApplication app, ServerSettings settings)
@@ -90,6 +105,7 @@ internal static class Hardening
             headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
             headers["Cross-Origin-Resource-Policy"] = cors ? "cross-origin" : "same-origin";
             headers["Cache-Control"] = "no-store";
+            headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
             return next(context);
         });
     }

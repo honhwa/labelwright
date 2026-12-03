@@ -35,13 +35,21 @@ public static class ZplRenderer
     {
         ArgumentNullException.ThrowIfNull(zpl);
         RenderOptions effective = (options ?? new RenderOptions()).Normalized();
-        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken);
+        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken, effective.MaxRenderTime);
         var images = new List<byte[]>();
+        long retainedPng = 0;
         var interpreter = new LabelInterpreter(effective, textEngine ?? new FontTextEngine(effective.UserFonts), barcodeEngine, budget);
         interpreter.Run(zpl, canvas =>
         {
             budget.Spend(canvas.Bits.Length);
-            images.Add(PngEncoder.Encode(canvas, effective.Dpmm));
+            byte[] png = PngEncoder.Encode(canvas, effective.Dpmm);
+            retainedPng += png.Length;
+            if (retainedPng > effective.MaxResultBytes)
+            {
+                throw new ZplLimitException("MaxResultBytes", "The rendered labels exceed the memory the result may hold.");
+            }
+
+            images.Add(png);
         });
         return images;
     }
@@ -50,7 +58,7 @@ public static class ZplRenderer
     {
         ArgumentNullException.ThrowIfNull(zpl);
         RenderOptions effective = (options ?? new RenderOptions()).Normalized();
-        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken);
+        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken, effective.MaxRenderTime);
         var images = new List<LabelImage>();
         long retained = 0;
         var interpreter = new LabelInterpreter(effective, textEngine ?? new FontTextEngine(effective.UserFonts), barcodeEngine, budget);
@@ -71,7 +79,7 @@ public static class ZplRenderer
     {
         ArgumentNullException.ThrowIfNull(zpl);
         RenderOptions effective = (options ?? new RenderOptions()).Normalized();
-        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken);
+        var budget = new WorkBudget(effective.MaxWorkUnits, cancellationToken, effective.MaxRenderTime);
         var canvases = new List<MonoCanvas>();
         var interpreter = new LabelInterpreter(effective, textEngine ?? new FontTextEngine(effective.UserFonts), barcodeEngine, budget);
         interpreter.Run(zpl, canvases.Add);

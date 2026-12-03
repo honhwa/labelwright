@@ -33,7 +33,7 @@ public partial class Program
             kestrel.Limits.MaxConcurrentConnections = settings.MaxConnections;
             kestrel.Limits.KeepAliveTimeout = TimeSpan.FromSeconds(30);
             kestrel.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
-            kestrel.Limits.MinRequestBodyDataRate = new Microsoft.AspNetCore.Server.Kestrel.Core.MinDataRate(240, TimeSpan.FromSeconds(10));
+            kestrel.Limits.MinRequestBodyDataRate = new Microsoft.AspNetCore.Server.Kestrel.Core.MinDataRate(2048, TimeSpan.FromSeconds(5));
             kestrel.Limits.MinResponseDataRate = new Microsoft.AspNetCore.Server.Kestrel.Core.MinDataRate(240, TimeSpan.FromSeconds(10));
         });
 
@@ -78,6 +78,7 @@ public partial class Program
             app.UseCors();
         }
 
+        app.Use((context, next) => Server.Endpoints.PrefetchBody(context, settings, next));
         app.UseRateLimiter();
         Server.Endpoints.Map(app, settings);
         return app;

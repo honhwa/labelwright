@@ -9,16 +9,20 @@ namespace Labelwright.Zpl;
 internal sealed partial class FieldPainter
 {
     private const char SoftHyphen = '­';
+    private const long MeasureBaseCost = 200;
+    private const long MeasureCostPerChar = 3_500;
+    private const long RenderBaseCost = 2_000;
+    private const long RenderCostPerChar = 1_000;
 
     private int Measure(char font, int height, int width, string text)
     {
-        budget.Spend(16 + (text.Length * 4L));
+        budget.Spend(MeasureBaseCost + (text.Length * MeasureCostPerChar));
         return Math.Max(0, textEngine.MeasureLine(font, height, width, text));
     }
 
     private MonoMask? Render(char font, int height, int width, string text)
     {
-        budget.Spend(32 + (text.Length * 8L));
+        budget.Spend(RenderBaseCost + (text.Length * RenderCostPerChar));
         long expectedWidth = textEngine.MeasureLine(font, height, width, text);
         if (expectedWidth <= 0 || expectedWidth * height > options.MaxTotalPixels)
         {

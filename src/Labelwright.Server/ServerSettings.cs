@@ -14,6 +14,8 @@ public sealed class ServerSettings
 
     public int MaxConcurrency { get; init; } = Math.Max(1, Environment.ProcessorCount);
 
+    public int BodyTimeoutMilliseconds { get; init; } = 5000;
+
     public int QueueLimit { get; init; } = 8;
 
     public int RateLimitPerMinute { get; init; } = 120;
@@ -47,6 +49,7 @@ public sealed class ServerSettings
             MaxBodyBytes = Int(read("MAX_BODY_BYTES"), defaults.MaxBodyBytes, 1024, 64 * 1024 * 1024),
             TimeoutMilliseconds = Int(read("TIMEOUT_MS"), defaults.TimeoutMilliseconds, 50, 120_000),
             MaxConcurrency = Int(read("MAX_CONCURRENCY"), defaults.MaxConcurrency, 1, 1024),
+            BodyTimeoutMilliseconds = Int(read("BODY_TIMEOUT_MS"), defaults.BodyTimeoutMilliseconds, 50, 120_000),
             QueueLimit = Int(read("QUEUE_LIMIT"), defaults.QueueLimit, 0, 10_000),
             RateLimitPerMinute = Int(read("RATE_LIMIT_PER_MINUTE"), defaults.RateLimitPerMinute, 0, 1_000_000),
             TrustedProxyHeader = (read("TRUSTED_PROXY_HEADER") ?? string.Empty).Trim(),

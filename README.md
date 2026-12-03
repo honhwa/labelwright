@@ -375,16 +375,24 @@ Configuration is by environment variables, all optional:
 | `LABELWRIGHT_MAX_BODY_BYTES` | 262144 | largest accepted request body |
 | `LABELWRIGHT_TIMEOUT_MS` | 2000 | per-request render timeout, enforced through the cancellation token |
 | `LABELWRIGHT_MAX_CONCURRENCY` | CPU count | renders running at once |
+| `LABELWRIGHT_BODY_TIMEOUT_MS` | 5000 | total time allowed to receive a request body, 408 when exceeded. The body is read before a render slot is taken, so slow uploads never occupy one |
 | `LABELWRIGHT_QUEUE_LIMIT` | 8 | requests waiting for a render slot before a 429 |
 | `LABELWRIGHT_RATE_LIMIT_PER_MINUTE` | 120 | per client, 0 turns it off |
-| `LABELWRIGHT_TRUSTED_PROXY_HEADER` | empty | header that carries the client address (for example `Fly-Client-IP`), only read when set |
+| `LABELWRIGHT_TRUSTED_PROXY_HEADER` | empty (off) | header that carries the client address (for example `Fly-Client-IP`) for rate limiting. Only safe behind a proxy that overwrites this header on every request, see the security notes below |
 | `LABELWRIGHT_CORS_ORIGINS` | empty (CORS off) | comma separated origins or `*` |
 | `LABELWRIGHT_MAX_LABELS`, `LABELWRIGHT_MAX_WIDTH_DOTS`, `LABELWRIGHT_MAX_HEIGHT_DOTS`, `LABELWRIGHT_MAX_TOTAL_PIXELS` | 20, 4096, 8192, 16000000 | render limits |
 | `LABELWRIGHT_MAX_CONNECTIONS`, `LABELWRIGHT_MAX_REQUEST_LINE_BYTES` | 1000, 16384 | Kestrel limits |
 
-Request bodies and URLs are never logged. Responses carry `X-Content-Type-Options`, `Content-Security-Policy`, `Referrer-Policy`, `X-Frame-Options` and `Cache-Control: no-store`.
+Request bodies and URLs are never logged. Responses carry `Strict-Transport-Security`, `X-Content-Type-Options`, `Content-Security-Policy`, `Referrer-Policy`, `X-Frame-Options` and `Cache-Control: no-store`.
 
 `ZplRenderer.Render` and `RenderPng` also take a `CancellationToken`, checked between commands and inside the drawing loops. A cancelled render throws `OperationCanceledException`.
+
+### Server security notes
+
+- Rate limiting is per client address. By default that is the connection address and request headers are ignored. `LABELWRIGHT_TRUSTED_PROXY_HEADER` makes the server read the client address from the named header instead, which is only safe when every request reaches the server through a proxy that overwrites that header (Fly.io does this for `Fly-Client-IP`, and `fly.toml` enables it for that reason). Never set it on a server that is reachable directly: any client could then pick its own address and bypass the limiter. A header value that is not a valid IP address is ignored and the connection address is used.
+- IPv6 clients are grouped by their /64 prefix for rate limiting, since a single subscriber normally controls a whole /64.
+- Request bodies are read in full, with a total deadline (`LABELWRIGHT_BODY_TIMEOUT_MS`) and a minimum data rate, before the concurrency limiter hands out a render slot. Slow or stalled uploads therefore cannot lock out rendering.
+- The server project suppresses NuGet advisory GHSA-p3jp-9v83-76w9 (the .NET Brotli decoder out-of-bounds write, CVE-2026-111497). The advisory only applies to applications that decompress attacker-controlled Brotli data, for example through ASP.NET Core request decompression or HttpClient automatic decompression. This server does not: it registers no request decompression or response compression middleware, makes no outgoing HTTP calls and does not call the Brotli APIs; the only decompression in the code base is zlib for `^GF` graphic data. Revisit the suppression when the runtime packages are updated.
 
 ## Run with Docker
 

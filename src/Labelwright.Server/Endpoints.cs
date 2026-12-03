@@ -17,6 +17,8 @@ internal static class Endpoints
 {
     private const double MillimetresPerInch = 25.4;
 
+    private const string PrefetchedBodyKey = "labelwright.body";
+
     public static void Map(WebApplication app, ServerSettings settings)
     {
         app.MapGet("/healthz", () => Results.Text("ok", "text/plain"));
@@ -108,34 +110,68 @@ internal static class Endpoints
         return true;
     }
 
-    private static async Task<IResult> RenderBody(HttpContext context, IRenderEngine engine, ServerSettings settings, RenderParameters parameters)
+    private static Task<IResult> RenderBody(HttpContext context, IRenderEngine engine, ServerSettings settings, RenderParameters parameters)
     {
-        string zpl;
-        try
+        if (!context.Items.TryGetValue(PrefetchedBodyKey, out object? stored) || stored is not string zpl)
         {
-            string? text = await ReadBody(context, settings.MaxBodyBytes);
-            if (text == null)
-            {
-                return Problem(StatusCodes.Status413PayloadTooLarge, "Request body too large", "The ZPL body exceeds " + settings.MaxBodyBytes + " bytes.");
-            }
-
-            zpl = text;
-        }
-        catch (BadHttpRequestException exception)
-        {
-            return Problem(exception.StatusCode, "Bad request", "The request body could not be read.");
-        }
-        catch (IOException)
-        {
-            return Problem(StatusCodes.Status400BadRequest, "Bad request", "The request body could not be read.");
+            return Task.FromResult(Problem(StatusCodes.Status400BadRequest, "Bad request", "The request body could not be read."));
         }
 
         if (zpl.Trim().Length == 0)
         {
-            return Problem(StatusCodes.Status400BadRequest, "ZPL required", "The request body is empty.");
+            return Task.FromResult(Problem(StatusCodes.Status400BadRequest, "ZPL required", "The request body is empty."));
         }
 
-        return RenderText(context, engine, settings, parameters, zpl);
+        return Task.FromResult(RenderText(context, engine, settings, parameters, zpl));
+    }
+
+    public static async Task PrefetchBody(HttpContext context, ServerSettings settings, RequestDelegate next)
+    {
+        if (!HttpMethods.IsPost(context.Request.Method) || !context.Request.Path.StartsWithSegments("/v1"))
+        {
+            await next(context);
+            return;
+        }
+
+        IResult? failure = null;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+        deadline.CancelAfter(settings.BodyTimeoutMilliseconds);
+        try
+        {
+            string? text = await ReadBody(context, settings.MaxBodyBytes, deadline.Token);
+            if (text == null)
+            {
+                failure = Problem(StatusCodes.Status413PayloadTooLarge, "Request body too large", "The ZPL body exceeds " + settings.MaxBodyBytes + " bytes.");
+            }
+            else
+            {
+                context.Items[PrefetchedBodyKey] = text;
+            }
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            return;
+        }
+        catch (OperationCanceledException)
+        {
+            failure = Problem(StatusCodes.Status408RequestTimeout, "Request body timed out", "The request body was not received within " + settings.BodyTimeoutMilliseconds + " ms.");
+        }
+        catch (BadHttpRequestException exception)
+        {
+            failure = Problem(exception.StatusCode, "Bad request", "The request body could not be read.");
+        }
+        catch (IOException)
+        {
+            failure = Problem(StatusCodes.Status400BadRequest, "Bad request", "The request body could not be read.");
+        }
+
+        if (failure != null)
+        {
+            await failure.ExecuteAsync(context);
+            return;
+        }
+
+        await next(context);
     }
 
     private static IResult RenderText(HttpContext context, IRenderEngine engine, ServerSettings settings, RenderParameters parameters, string zpl)
@@ -255,7 +291,7 @@ internal static class Endpoints
         return json || png;
     }
 
-    private static async Task<string?> ReadBody(HttpContext context, int maxBytes)
+    private static async Task<string?> ReadBody(HttpContext context, int maxBytes, CancellationToken cancellationToken)
     {
         long? declared = context.Request.ContentLength;
         if (declared > maxBytes)
@@ -271,7 +307,7 @@ internal static class Endpoints
             {
                 if (length >= maxBytes)
                 {
-                    int probe = await context.Request.Body.ReadAsync(new byte[1], context.RequestAborted);
+                    int probe = await context.Request.Body.ReadAsync(new byte[1], cancellationToken);
                     if (probe > 0)
                     {
                         return null;
@@ -283,7 +319,7 @@ internal static class Endpoints
                 Array.Resize(ref buffer, (int)Math.Min((long)buffer.Length * 2, maxBytes));
             }
 
-            int read = await context.Request.Body.ReadAsync(buffer.AsMemory(length), context.RequestAborted);
+            int read = await context.Request.Body.ReadAsync(buffer.AsMemory(length), cancellationToken);
             if (read == 0)
             {
                 break;

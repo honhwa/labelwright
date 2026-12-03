@@ -11,6 +11,8 @@ internal sealed partial class FieldPainter
     private const double HexPitchMillimetres = 0.88;
     private const double HexRowRatio = 0.8660254037844386;
     private const int BullseyeBands = 6;
+    private const long BarcodeBaseCost = 20_000;
+    private const long BarcodeCostPerChar = 3_000;
 
     private void PaintBarcode(FieldState field, BarcodeSpec spec, string data, long x, long y, DrawMode mode)
     {
@@ -33,6 +35,7 @@ internal sealed partial class FieldPainter
             Dpmm = options.Dpmm,
         };
 
+        budget.Spend(BarcodeBaseCost + (data.Length * BarcodeCostPerChar));
         BarcodeResult result = barcodeEngine.Encode(request);
         switch (result.Kind)
         {

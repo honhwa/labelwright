@@ -70,6 +70,19 @@ internal sealed partial class LabelInterpreter
 
     public void Run(string zpl, Action<MonoCanvas> onLabel)
     {
+        WorkBudget? previous = WorkBudget.Enter(budget);
+        try
+        {
+            RunCore(zpl, onLabel);
+        }
+        finally
+        {
+            WorkBudget.Leave(previous);
+        }
+    }
+
+    private void RunCore(string zpl, Action<MonoCanvas> onLabel)
+    {
         if (zpl.Length > options.MaxInputLength)
         {
             throw new ZplLimitException("MaxInputLength", "The input is longer than the configured limit.");
@@ -392,7 +405,7 @@ internal sealed partial class LabelInterpreter
         {
             painter!.Paint(field, text, x, y, field.Reverse || reverseAll);
         }
-        catch (Exception exception) when (exception is not ZplLimitException)
+        catch (Exception exception) when (exception is not (ZplLimitException or OperationCanceledException or OutOfMemoryException or InsufficientMemoryException))
         {
         }
     }

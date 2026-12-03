@@ -32,7 +32,7 @@ internal static class Program
 
             foreach (RenderWarning warning in result.Warnings)
             {
-                Console.Error.WriteLine("warning: " + warning);
+                Console.Error.WriteLine("warning: " + SanitizeForTerminal(warning.ToString()));
             }
 
             return 0;
@@ -52,6 +52,17 @@ internal static class Program
             Console.Error.WriteLine(exception.Message);
             return 1;
         }
+    }
+
+    private static string SanitizeForTerminal(string text)
+    {
+        var builder = new System.Text.StringBuilder(text.Length);
+        foreach (char c in text)
+        {
+            builder.Append(char.IsControl(c) ? '?' : c);
+        }
+
+        return builder.ToString();
     }
 
     private static bool TryParse(string[] args, out string inputPath, out string prefix, out RenderOptions options)

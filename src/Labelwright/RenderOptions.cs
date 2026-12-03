@@ -45,6 +45,8 @@ public sealed class RenderOptions
 
     public long MaxWorkUnits { get; set; } = 400_000_000;
 
+    public TimeSpan MaxRenderTime { get; set; } = TimeSpan.FromSeconds(3);
+
     public int MaxWarnings { get; set; } = 200;
 
     public int MaxStoredFormats { get; set; } = 32;
@@ -123,6 +125,7 @@ public sealed class RenderOptions
             MaxFieldDataLength = Math.Clamp(MaxFieldDataLength, 0, 1 << 24),
             MaxGraphicBytes = Math.Clamp(MaxGraphicBytes, 0, 1 << 26),
             MaxWorkUnits = Math.Clamp(MaxWorkUnits, 1, long.MaxValue / 4),
+            MaxRenderTime = MaxRenderTime,
             MaxWarnings = Math.Clamp(MaxWarnings, 0, 100_000),
             MaxStoredFormats = Math.Clamp(MaxStoredFormats, 0, 10_000),
             MaxStoredFormatBytes = Math.Clamp(MaxStoredFormatBytes, 0, 1 << 26),
