@@ -4,6 +4,10 @@
 
 A zero-dependency, hardened ZPL to PNG renderer for .NET. No SkiaSharp, no ImageSharp, no native libraries, no NuGet runtime dependencies, no image decoders anywhere. It runs on small VPS machines and Alpine containers.
 
+- Live demo: https://labelwright.xyz
+- Documentation: https://labelwright.xyz/docs.html
+- Hosted API: https://api.labelwright.xyz
+
 A label is a 1-bit bitmap (812x1218 dots for 4x6 inches at 203 dpi, about 124 KB), so Labelwright uses a small purpose-built rasterizer and a hand-written PNG encoder.
 
 ## Usage
@@ -364,6 +368,12 @@ Every number read from the input is clamped and reported as a warning when it wa
 
 ```
 curl -X POST "http://localhost:8080/v1/render?dpmm=8&width=4in&height=6in" --data-binary @label.zpl -o label.png
+```
+
+The hosted API is at `https://api.labelwright.xyz`:
+
+```
+curl -X POST "https://api.labelwright.xyz/v1/render?dpmm=8&width=4in&height=6in" --data-binary @label.zpl -o label.png
 ```
 
 PNG responses carry `X-Total-Count` and `X-Warnings-Count`. Errors are short `application/problem+json` documents (400 bad parameters, 406, 408 timeout, 413 body too large, 422 render limit, 429 rate limit), never a stack trace.

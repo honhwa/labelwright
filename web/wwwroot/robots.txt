@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://labelwright.xyz/sitemap.xml

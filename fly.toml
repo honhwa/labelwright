@@ -11,6 +11,7 @@ primary_region = "ams"
   LABELWRIGHT_QUEUE_LIMIT = "4"
   LABELWRIGHT_TIMEOUT_MS = "2000"
   LABELWRIGHT_RATE_LIMIT_PER_MINUTE = "120"
+  LABELWRIGHT_CORS_ORIGINS = "https://labelwright.xyz,https://www.labelwright.xyz"
 
 [http_service]
   internal_port = 8080

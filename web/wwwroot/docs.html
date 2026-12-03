@@ -4,8 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
   <title>Labelwright documentation</title>
+  <link rel="canonical" href="https://labelwright.xyz/docs.html">
+  <meta name="description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Labelwright documentation">
+  <meta property="og:description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
+  <meta property="og:url" content="https://labelwright.xyz/docs.html">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/IBMPlexSansCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <script src="theme.js"></script>
@@ -401,6 +406,8 @@ var png = ZplRenderer.RenderPng("^XA^CWQ,E:ARIAL.TTF^FO20,20^AQN,40,40^FDHello^F
           </table>
         </div>
         <div class="code-block"><pre><code>curl -X POST "http://localhost:8080/v1/render?dpmm=8&amp;width=4in&amp;height=6in" --data-binary @label.zpl -o label.png</code></pre></div>
+        <p>The hosted API is available at <code>https://api.labelwright.xyz</code>:</p>
+        <div class="code-block"><pre><code>curl -X POST "https://api.labelwright.xyz/v1/render?dpmm=8&amp;width=4in&amp;height=6in" --data-binary @label.zpl -o label.png</code></pre></div>
         <p>PNG responses carry <code>X-Total-Count</code> and <code>X-Warnings-Count</code>. Errors are short <code>application/problem+json</code> documents, never a stack trace:</p>
         <div class="table-wrap">
           <table>
