@@ -276,18 +276,62 @@ public class ResultApiTests
     }
 
     [Fact]
-    public void ALongRenderStopsWhenTheTokenFiresMidway()
+    public void ARenderStopsWhenTheTokenFiresMidway()
     {
         var builder = new System.Text.StringBuilder("^XA");
-        for (int i = 0; i < 4000; i++)
+        for (int i = 0; i < 400; i++)
         {
-            builder.Append("^FO0,0^GB1500,1500,1500^FS");
+            builder.Append("^FO0,0^A0N,20,20^FDtext^FS");
         }
 
         builder.Append("^XZ");
-        using var source = new System.Threading.CancellationTokenSource(20);
-        var options = new RenderOptions { MaxWorkUnits = long.MaxValue / 8, MaxFieldsPerLabel = 100000 };
-        options.SetLabelSizeDots(1500, 1500);
-        Assert.Throws<System.OperationCanceledException>(() => ZplRenderer.Render(builder.ToString(), options, source.Token));
+        using var source = new System.Threading.CancellationTokenSource();
+        var options = new RenderOptions { MaxWorkUnits = long.MaxValue / 8, MaxFieldsPerLabel = 100000, MaxRenderTime = System.TimeSpan.Zero };
+        var engine = new CancelAfterRenderCallsEngine(source, 50);
+        Assert.Throws<System.OperationCanceledException>(() => ZplRenderer.Render(builder.ToString(), options, engine, new FakeBarcodeEngine(), source.Token));
+        Assert.True(engine.RenderCalls >= 50 && engine.RenderCalls < 400);
+    }
+
+    [Fact]
+    public void APreCancelledTokenStopsTheRender()
+    {
+        using var source = new System.Threading.CancellationTokenSource();
+        source.Cancel();
+        Assert.Throws<System.OperationCanceledException>(() => ZplRenderer.Render("^XA^FO0,0^GB10,10,10^FS^XZ", null, source.Token));
+    }
+
+    private sealed class CancelAfterRenderCallsEngine : Labelwright.Engines.ITextEngine
+    {
+        private readonly FakeTextEngine inner = new FakeTextEngine();
+        private readonly System.Threading.CancellationTokenSource source;
+        private readonly int cancelAfter;
+
+        public CancelAfterRenderCallsEngine(System.Threading.CancellationTokenSource source, int cancelAfter)
+        {
+            this.source = source;
+            this.cancelAfter = cancelAfter;
+        }
+
+        public int RenderCalls { get; private set; }
+
+        public Labelwright.Drawing.MonoMask? RenderLine(char fontName, int heightDots, int widthDots, System.ReadOnlySpan<char> text)
+        {
+            if (++RenderCalls == cancelAfter)
+            {
+                source.Cancel();
+            }
+
+            return inner.RenderLine(fontName, heightDots, widthDots, text);
+        }
+
+        public int MeasureLine(char fontName, int heightDots, int widthDots, System.ReadOnlySpan<char> text)
+        {
+            return inner.MeasureLine(fontName, heightDots, widthDots, text);
+        }
+
+        public int NominalBaseline(char fontName, int heightDots, int widthDots)
+        {
+            return inner.NominalBaseline(fontName, heightDots, widthDots);
+        }
     }
 }

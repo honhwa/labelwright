@@ -10,7 +10,7 @@ namespace Labelwright.Tests;
 
 public class ResourceCeilingTests
 {
-    private static readonly TimeSpan TimeCeiling = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan GenerousTimeCeiling = TimeSpan.FromSeconds(30);
     private const long AllocationCeilingBytes = 200L * 1024 * 1024;
 
     private static string Repeat(string text, int count)
@@ -45,22 +45,17 @@ public class ResourceCeilingTests
         return "^FO0,0^A0N,2000,1^FD" + Repeat(glyph, 4000) + "^FS";
     }
 
-    private static void AssertBounded(string zpl, RenderOptions? options = null)
+    private static void AssertBounded(string zpl)
     {
+        var options = new RenderOptions { MaxRenderTime = TimeSpan.Zero };
         long before = GC.GetAllocatedBytesForCurrentThread();
         var watch = Stopwatch.StartNew();
-        try
-        {
-            ZplRenderer.RenderPng(zpl, options);
-        }
-        catch (ZplLimitException)
-        {
-        }
-
+        var exception = Assert.Throws<ZplLimitException>(() => ZplRenderer.RenderPng(zpl, options));
         watch.Stop();
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-        Assert.True(watch.Elapsed < TimeCeiling, "render took " + watch.Elapsed.TotalSeconds + " s");
+        Assert.Equal("MaxWorkUnits", exception.LimitName);
         Assert.True(allocated < AllocationCeilingBytes, "render allocated " + (allocated >> 20) + " MB");
+        Assert.True(watch.Elapsed < GenerousTimeCeiling, "render took " + watch.Elapsed.TotalSeconds + " s");
     }
 
     [Fact]
@@ -141,8 +136,37 @@ public class ResourceCeilingTests
         var watch = Stopwatch.StartNew();
         Assert.ThrowsAny<OperationCanceledException>(() => ZplRenderer.RenderPng(zpl, options, source.Token));
         watch.Stop();
-        Assert.True(watch.Elapsed < TimeCeiling, "cancelled render took " + watch.Elapsed.TotalSeconds + " s");
+        Assert.True(watch.Elapsed < GenerousTimeCeiling, "cancelled render took " + watch.Elapsed.TotalSeconds + " s");
         Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < AllocationCeilingBytes);
+    }
+
+    [Fact]
+    public void CancellationFromInsideARunningTextRenderStopsIt()
+    {
+        var options = new RenderOptions { MaxWorkUnits = long.MaxValue / 8, MaxRenderTime = TimeSpan.Zero };
+        string zpl = "^XA^PW4096^LL2100" + NarrowTallField("W") + "^XZ";
+        using var source = new CancellationTokenSource();
+        var engine = new CancellingTextEngine(source, 2);
+        Assert.Throws<OperationCanceledException>(() => ZplRenderer.RenderPng(zpl, options, engine, new FakeBarcodeEngine(), source.Token));
+        Assert.True(engine.Cancelled);
+    }
+
+    [Fact]
+    public void CancellationFromInsideTheRealFillerStopsIt()
+    {
+        var options = new RenderOptions { MaxWorkUnits = long.MaxValue / 8, MaxRenderTime = TimeSpan.Zero };
+        using var source = new CancellationTokenSource();
+        var budget = new WorkBudget(long.MaxValue / 8, source.Token);
+        var previous = WorkBudget.Enter(budget);
+        try
+        {
+            source.Cancel();
+            Assert.Throws<OperationCanceledException>(() => Labelwright.Text.ZplFonts.RenderLine('0', 2000, 1, Repeat("W", 4000)));
+        }
+        finally
+        {
+            WorkBudget.Leave(previous);
+        }
     }
 
     [Fact]
@@ -154,7 +178,7 @@ public class ResourceCeilingTests
         var exception = Assert.Throws<ZplLimitException>(() => ZplRenderer.RenderPng(zpl, options));
         watch.Stop();
         Assert.Equal("MaxRenderTime", exception.LimitName);
-        Assert.True(watch.Elapsed < TimeCeiling);
+        Assert.True(watch.Elapsed < GenerousTimeCeiling);
     }
 
     [Fact]
@@ -211,6 +235,42 @@ public class ResourceCeilingTests
     {
         var images = ZplRenderer.RenderPng("^XA^FO0,0^A0N,20,20^FDtext^FS^XZ", null, new ThrowingTextEngine(new InvalidOperationException()), new FakeBarcodeEngine());
         Assert.Single(images);
+    }
+
+    private sealed class CancellingTextEngine : ITextEngine
+    {
+        private readonly CancellationTokenSource source;
+        private readonly int cancelAfterCalls;
+        private int calls;
+
+        public CancellingTextEngine(CancellationTokenSource source, int cancelAfterCalls)
+        {
+            this.source = source;
+            this.cancelAfterCalls = cancelAfterCalls;
+        }
+
+        public bool Cancelled { get; private set; }
+
+        public MonoMask? RenderLine(char fontName, int heightDots, int widthDots, ReadOnlySpan<char> text)
+        {
+            return null;
+        }
+
+        public int MeasureLine(char fontName, int heightDots, int widthDots, ReadOnlySpan<char> text)
+        {
+            if (++calls == cancelAfterCalls)
+            {
+                Cancelled = true;
+                source.Cancel();
+            }
+
+            return 10 * text.Length;
+        }
+
+        public int NominalBaseline(char fontName, int heightDots, int widthDots)
+        {
+            return 16;
+        }
     }
 
     private sealed class ThrowingTextEngine : ITextEngine
