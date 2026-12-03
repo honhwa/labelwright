@@ -9,6 +9,7 @@ namespace Demo;
 public static partial class Interop
 {
     private static RenderResult? last;
+    private static int lastDpmm = 8;
     private static string limitMessage = string.Empty;
 
     [JSExport]
@@ -59,6 +60,7 @@ public static partial class Interop
         try
         {
             limitMessage = string.Empty;
+            lastDpmm = Math.Clamp(dpmm, 1, 48);
             last = ZplRenderer.Render(zpl, options);
             return last.Labels.Count;
         }
@@ -79,6 +81,17 @@ public static partial class Interop
         }
 
         return last.Labels[index].ToPng();
+    }
+
+    [JSExport]
+    internal static byte[] GetPdf(int rotationDegrees)
+    {
+        if (last == null || last.Labels.Count == 0)
+        {
+            return Array.Empty<byte>();
+        }
+
+        return PdfExporter.Export(last.Labels, lastDpmm, rotationDegrees);
     }
 
     [JSExport]

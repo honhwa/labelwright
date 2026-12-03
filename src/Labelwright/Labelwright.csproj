@@ -14,6 +14,10 @@
     <Deterministic>true</Deterministic>
     <PackageId>Labelwright</PackageId>
     <Description>Zero-dependency ZPL to PNG renderer.</Description>
+    <PackageProjectUrl>https://labelwright.xyz/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yigitbozyaka/labelwright</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>zpl;zebra;label;barcode;png;viewer;renderer;thermal-printer</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

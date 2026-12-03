@@ -331,6 +331,29 @@ table.commands td:first-child {
   border-top: 1px solid var(--border);
 }
 
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 22px;
+}
+
+.doc .cta-row a {
+  text-decoration: none;
+}
+
+.doc .cta-row a.primary {
+  color: var(--on-accent);
+}
+
+.doc .cta-row a.primary:hover {
+  background: color-mix(in srgb, var(--accent) 86%, #ffffff);
+}
+
+.doc .cta-row a.secondary:hover {
+  background: color-mix(in srgb, var(--text) 7%, var(--editor-bg));
+}
+
 @media (max-width: 1100px) {
   .tagline {
     display: none;

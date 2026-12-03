@@ -6,6 +6,7 @@ const debounceMilliseconds = 220;
 const lineHeight = 20;
 const stagePadding = 72;
 const maximumFitZoom = 2;
+const maxInputCharacters = 262144;
 const zoomSteps = [0.1, 0.15, 0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.5, 2, 3, 4, 6, 8];
 const presets = {
   '4x6in': { width: 4, height: 6, unit: 'in' },
@@ -17,8 +18,11 @@ const byId = (id) => document.getElementById(id);
 const elements = {
   body: document.body,
   workspace: byId('workspace'),
+  editorPane: byId('pane-editor'),
   divider: byId('divider'),
   sample: byId('sample'),
+  openFile: byId('open-file'),
+  fileInput: byId('file-input'),
   zpl: byId('zpl'),
   highlight: byId('highlight'),
   gutter: byId('gutter'),
@@ -30,8 +34,13 @@ const elements = {
   width: byId('width'),
   height: byId('height'),
   unit: byId('unit'),
+  rotate: byId('rotate'),
+  rotateLabel: byId('rotate-label'),
+  copyPng: byId('copy-png'),
   download: byId('download'),
   downloadMobile: byId('download-mobile'),
+  downloadPdf: byId('download-pdf'),
+  downloadPdfMobile: byId('download-pdf-mobile'),
   print: byId('print'),
   printMobile: byId('print-mobile'),
   toast: byId('toast'),
@@ -71,6 +80,7 @@ const state = {
   exports: null,
   dpmm: 8,
   unit: 'in',
+  rotation: 0,
   labelCount: 0,
   labelIndex: 0,
   png: null,
@@ -104,10 +114,9 @@ function updateGutter() {
     }
 
     elements.gutterInner.textContent = text;
-    elements.editorMeta.textContent = count + (count === 1 ? ' line' : ' lines') + ', ' + elements.zpl.value.length + ' characters';
-  } else {
-    elements.editorMeta.textContent = count + (count === 1 ? ' line' : ' lines') + ', ' + elements.zpl.value.length + ' characters';
   }
+
+  elements.editorMeta.textContent = count + (count === 1 ? ' line' : ' lines') + ', ' + elements.zpl.value.length + ' chars';
 }
 
 function syncScroll() {
@@ -248,7 +257,11 @@ function updateFacts(elapsed) {
     elements.factPhysical.textContent = '-';
   }
 
-  elements.factTime.textContent = elapsed === null ? '-' : elapsed + ' ms';
+  if (elapsed !== null) {
+    elements.factTime.textContent = elapsed + ' ms';
+  } else if (!state.png) {
+    elements.factTime.textContent = '-';
+  }
 }
 
 function showWarnings(text) {
@@ -352,6 +365,54 @@ function updatePager() {
   elements.next.disabled = state.labelIndex >= state.labelCount - 1;
 }
 
+function drawRotatedToCanvas(canvas, bitmap, rotation) {
+  const quarterTurn = rotation === 90 || rotation === 270;
+  const targetWidth = quarterTurn ? bitmap.height : bitmap.width;
+  const targetHeight = quarterTurn ? bitmap.width : bitmap.height;
+  canvas.width = targetWidth;
+  canvas.height = targetHeight;
+  const context = canvas.getContext('2d');
+  context.save();
+  if (rotation === 90) {
+    context.translate(targetWidth, 0);
+    context.rotate(Math.PI / 2);
+  } else if (rotation === 180) {
+    context.translate(targetWidth, targetHeight);
+    context.rotate(Math.PI);
+  } else if (rotation === 270) {
+    context.translate(0, targetHeight);
+    context.rotate(-Math.PI / 2);
+  }
+
+  context.drawImage(bitmap, 0, 0);
+  context.restore();
+  return { width: targetWidth, height: targetHeight };
+}
+
+async function getRotatedPngBlob(pngBytes, rotation) {
+  const blob = new Blob([pngBytes], { type: 'image/png' });
+  if (rotation === 0) {
+    return blob;
+  }
+
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const offscreen = document.createElement('canvas');
+    drawRotatedToCanvas(offscreen, bitmap, rotation);
+    return await new Promise((resolve, reject) => {
+      offscreen.toBlob((result) => {
+        if (result) {
+          resolve(result);
+        } else {
+          reject(new Error('PNG encoding failed.'));
+        }
+      }, 'image/png');
+    });
+  } finally {
+    bitmap.close();
+  }
+}
+
 async function draw() {
   const png = state.exports.Demo.Interop.GetPng(state.labelIndex);
   if (!png || png.length === 0) {
@@ -361,19 +422,23 @@ async function draw() {
 
   state.png = new Uint8Array(png);
   const bitmap = await createImageBitmap(new Blob([state.png], { type: 'image/png' }));
-  state.natural = { width: bitmap.width, height: bitmap.height };
-  elements.canvas.width = bitmap.width;
-  elements.canvas.height = bitmap.height;
-  elements.canvas.getContext('2d').drawImage(bitmap, 0, 0);
-  bitmap.close();
+  try {
+    state.natural = drawRotatedToCanvas(elements.canvas, bitmap, state.rotation);
+  } finally {
+    bitmap.close();
+  }
+
   elements.canvas.classList.remove('is-blank');
   applyZoom();
   return true;
 }
 
 function setDownloadEnabled(enabled) {
+  elements.copyPng.disabled = !enabled;
   elements.download.disabled = !enabled;
   elements.downloadMobile.disabled = !enabled;
+  elements.downloadPdf.disabled = !enabled;
+  elements.downloadPdfMobile.disabled = !enabled;
   elements.print.disabled = !enabled;
   elements.printMobile.disabled = !enabled;
 }
@@ -393,7 +458,7 @@ async function render() {
     showWarnings('');
     updatePager();
     updateFacts(null);
-    showOverlay('empty', 'No label yet', 'Paste ZPL into the editor. A label starts with ^XA and ends with ^XZ.');
+    showOverlay('empty', 'No label yet', 'Paste ZPL into the editor or drop a .zpl file. A label starts with ^XA and ends with ^XZ.');
     elements.loadSample.hidden = false;
     return;
   }
@@ -445,19 +510,67 @@ function scheduleRender() {
   }, debounceMilliseconds);
 }
 
-function download() {
-  if (!state.png) {
-    return;
-  }
-
-  const url = URL.createObjectURL(new Blob([state.png], { type: 'image/png' }));
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'label-' + (state.labelIndex + 1) + '.png';
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadPng() {
+  if (!state.png) {
+    return;
+  }
+
+  try {
+    const blob = await getRotatedPngBlob(state.png, state.rotation);
+    triggerBlobDownload(blob, 'label-' + (state.labelIndex + 1) + '.png');
+  } catch (error) {
+    showToast('PNG download failed: ' + (error && error.message ? error.message : String(error)), true);
+  }
+}
+
+async function copyPng() {
+  if (!state.png) {
+    return;
+  }
+
+  if (!navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) {
+    showToast('Clipboard image copy is not supported in this browser.', true);
+    return;
+  }
+
+  try {
+    const blob = await getRotatedPngBlob(state.png, state.rotation);
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    showToast('Label PNG copied to clipboard.', false);
+  } catch (error) {
+    showToast('Could not copy PNG: ' + (error && error.message ? error.message : String(error)), true);
+  }
+}
+
+async function downloadPdf() {
+  if (!state.exports) {
+    return;
+  }
+
+  try {
+    await flushRender();
+    const pdfBytes = state.exports.Demo.Interop.GetPdf(state.rotation);
+    if (!pdfBytes || pdfBytes.length === 0) {
+      showToast('Nothing to export yet. Render a label first.', true);
+      return;
+    }
+
+    const blob = new Blob([new Uint8Array(pdfBytes)], { type: 'application/pdf' });
+    triggerBlobDownload(blob, 'labels.pdf');
+  } catch (error) {
+    showToast('PDF export failed: ' + (error && error.message ? error.message : String(error)), true);
+  }
 }
 
 function showToast(message, isError) {
@@ -493,11 +606,13 @@ function formatMillimetres(value) {
 async function collectPages() {
   const pages = [];
   for (let index = 0; index < state.labelCount; index++) {
-    const bytes = new Uint8Array(state.exports.Demo.Interop.GetPng(index));
-    if (bytes.length === 0) {
+    const rawBytes = new Uint8Array(state.exports.Demo.Interop.GetPng(index));
+    if (rawBytes.length === 0) {
       continue;
     }
 
+    const blob = await getRotatedPngBlob(rawBytes, state.rotation);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
     const size = await decodeDimensions(bytes);
     pages.push({
       bytes,
@@ -593,6 +708,140 @@ function handlePrintShortcut(event) {
   }
 }
 
+function rotatePreview() {
+  state.rotation = (state.rotation + 90) % 360;
+  elements.rotateLabel.textContent = state.rotation + '°';
+  elements.rotate.setAttribute('aria-label', 'Rotate preview 90 degrees, current ' + state.rotation + ' degrees');
+  if (state.png && state.exports) {
+    draw().then(() => updateFacts(null));
+  }
+}
+
+async function loadZplFile(file) {
+  if (!file) {
+    return;
+  }
+
+  try {
+    let text = await file.text();
+    let truncated = false;
+    if (text.length > maxInputCharacters) {
+      text = text.slice(0, maxInputCharacters);
+      truncated = true;
+    }
+
+    elements.sample.value = '__custom__';
+    elements.zpl.value = text;
+    elements.zpl.scrollTop = 0;
+    elements.zpl.scrollLeft = 0;
+    state.labelIndex = 0;
+    updateHighlight();
+    updateGutter();
+    syncScroll();
+    await render();
+    showToast(
+      truncated
+        ? 'Loaded ' + file.name + ' (truncated to ' + maxInputCharacters + ' characters).'
+        : 'Loaded ' + file.name + '.',
+      truncated,
+    );
+  } catch (error) {
+    showToast('Could not read file: ' + (error && error.message ? error.message : String(error)), true);
+  }
+}
+
+function wireFileDrop() {
+  elements.openFile.addEventListener('click', () => elements.fileInput.click());
+  elements.fileInput.addEventListener('change', () => {
+    const file = elements.fileInput.files && elements.fileInput.files[0];
+    elements.fileInput.value = '';
+    loadZplFile(file);
+  });
+
+  let dragDepth = 0;
+  window.addEventListener('dragover', (event) => {
+    event.preventDefault();
+  });
+
+  window.addEventListener('drop', (event) => {
+    if (!elements.editorPane.contains(event.target)) {
+      event.preventDefault();
+    }
+  });
+
+  elements.editorPane.addEventListener('dragenter', (event) => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types).includes('Files')) {
+      dragDepth += 1;
+      elements.editorPane.classList.add('drag-over');
+    }
+  });
+
+  elements.editorPane.addEventListener('dragover', (event) => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types).includes('Files')) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  });
+
+  elements.editorPane.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) {
+      elements.editorPane.classList.remove('drag-over');
+    }
+  });
+
+  elements.editorPane.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dragDepth = 0;
+    elements.editorPane.classList.remove('drag-over');
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    loadZplFile(file);
+  });
+}
+
+function applyUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const sampleId = params.get('sample');
+  if (sampleId && samples.some((entry) => entry.id === sampleId)) {
+    loadSample(sampleId);
+  } else {
+    loadSample(samples[0].id);
+  }
+
+  const dpmm = Number(params.get('dpmm'));
+  if ([6, 8, 12, 24].includes(dpmm)) {
+    state.dpmm = dpmm;
+    setSegment(elements.density, dpmm);
+  }
+
+  const sizeParam = params.get('size');
+  if (sizeParam && Object.prototype.hasOwnProperty.call(presets, sizeParam)) {
+    const preset = presets[sizeParam];
+    setSize(preset.width, preset.height, preset.unit);
+  }
+
+  if (window.location.hash.startsWith('#zpl=')) {
+    try {
+      let decoded = decodeURIComponent(window.location.hash.slice(5));
+      if (decoded.length > maxInputCharacters) {
+        decoded = decoded.slice(0, maxInputCharacters);
+      }
+
+      if (decoded.trim().length > 0) {
+        elements.sample.value = '__custom__';
+        elements.zpl.value = decoded;
+        elements.zpl.scrollTop = 0;
+        elements.zpl.scrollLeft = 0;
+        updateHighlight();
+        updateGutter();
+        syncScroll();
+      }
+    } catch (error) {
+      // Ignore malformed hash payloads and keep the loaded sample.
+    }
+  }
+}
+
 function wireDivider() {
   const minimum = 300;
   const setSplit = (pixels) => {
@@ -643,6 +892,12 @@ for (const sample of samples) {
   elements.sample.append(option);
 }
 
+const customOption = document.createElement('option');
+customOption.value = '__custom__';
+customOption.textContent = 'Custom ZPL';
+customOption.hidden = true;
+customOption.disabled = true;
+elements.sample.append(customOption);
 
 elements.zpl.addEventListener('input', editorChanged);
 elements.zpl.addEventListener('scroll', syncScroll);
@@ -678,8 +933,12 @@ elements.size.addEventListener('change', () => {
 
 elements.width.addEventListener('input', scheduleRender);
 elements.height.addEventListener('input', scheduleRender);
-elements.download.addEventListener('click', download);
-elements.downloadMobile.addEventListener('click', download);
+elements.rotate.addEventListener('click', rotatePreview);
+elements.copyPng.addEventListener('click', copyPng);
+elements.download.addEventListener('click', downloadPng);
+elements.downloadMobile.addEventListener('click', downloadPng);
+elements.downloadPdf.addEventListener('click', downloadPdf);
+elements.downloadPdfMobile.addEventListener('click', downloadPdf);
 elements.print.addEventListener('click', printLabels);
 elements.printMobile.addEventListener('click', printLabels);
 document.addEventListener('keydown', handlePrintShortcut);
@@ -727,8 +986,9 @@ new ResizeObserver(() => {
 }).observe(elements.stage);
 
 wireDivider();
+wireFileDrop();
 wireChrome();
-loadSample(samples[0].id);
+applyUrlParams();
 showOverlay('loading');
 setDownloadEnabled(false);
 elements.progress.classList.add('indeterminate');

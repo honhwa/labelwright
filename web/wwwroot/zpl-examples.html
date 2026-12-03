@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#222831">
+  <title>ZPL Examples &amp; Barcode Cheat Sheet (4x6, QR, Code 128) | Labelwright</title>
+  <meta name="description" content="Copy-paste ZPL II examples and barcode templates for Zebra thermal printers: 4x6 shipping labels, Code 128, QR Code, GS1 Data Matrix, MaxiCode, PDF417, and multi-label batches.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://labelwright.xyz/zpl-examples.html">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Labelwright">
+  <meta property="og:title" content="ZPL Examples &amp; Barcode Cheat Sheet (4x6, QR, Code 128)">
+  <meta property="og:description" content="Ready-to-run ZPL II label templates for shipping, GS1 Data Matrix, carrier MaxiCode, retail EAN-13, and word-wrapped text blocks. Open any example in the online ZPL viewer.">
+  <meta property="og:url" content="https://labelwright.xyz/zpl-examples.html">
+  <meta property="og:image" content="https://labelwright.xyz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Labelwright ZPL examples and barcode cheat sheet">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ZPL Examples &amp; Barcode Cheat Sheet (4x6, QR, Code 128)">
+  <meta name="twitter:description" content="Copy-paste ZPL II templates with instant one-click preview in the Labelwright browser ZPL viewer.">
+  <meta name="twitter:image" content="https://labelwright.xyz/og-image.png">
+  <meta name="twitter:image:alt" content="Labelwright ZPL examples and barcode cheat sheet">
+  <link rel="preload" href="fonts/IBMPlexSansCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="docs.css">
+  <script type="module" src="docs.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "ZPL Examples and Barcode Cheat Sheet for Zebra Printers",
+        "url": "https://labelwright.xyz/zpl-examples.html",
+        "description": "Practical ZPL II label examples, essential commands cheat sheet, and DPI dot calculation reference with instant browser preview.",
+        "author": {
+          "@type": "Person",
+          "name": "Yiğit Bozyaka"
+        },
+        "mainEntityOfPage": "https://labelwright.xyz/zpl-examples.html"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ZPL Viewer",
+            "item": "https://labelwright.xyz/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "ZPL Examples",
+            "item": "https://labelwright.xyz/zpl-examples.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="docs">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8.5 8.5h11v11h-11z"/><path d="M15.5 8.5v-4h-11v11h4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Labelwright ZPL viewer">
+      <img src="logo.svg" alt="" width="30" height="30">
+      <span class="brand-name">Labelwright</span>
+    </a>
+    <p class="tagline">ZPL Examples</p>
+    <nav class="site-nav" aria-label="Site">
+      <a class="nav-link" href="./">Viewer</a>
+      <a class="nav-link" href="zpl-examples.html" aria-current="page">Examples</a>
+      <a class="nav-link" href="labelary-alternative.html">Compare</a>
+      <a class="nav-link" href="docs.html">Docs</a>
+    </nav>
+    <div class="topbar-end">
+      <a class="star-button" href="https://github.com/yigitbozyaka/labelwright" id="repo-link" target="_blank" rel="noopener" aria-label="Star on GitHub">
+        <span class="star-main">
+          <svg class="icon"><use href="#i-github"/></svg>
+          <span class="star-label">Star</span>
+        </span>
+        <span class="star-count" id="star-count" hidden>
+          <svg class="icon"><use href="#i-star"/></svg>
+          <span id="star-number"></span>
+        </span>
+      </a>
+      <button class="icon-button" type="button" id="theme" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="toc" id="toc">
+      <button class="toc-toggle" type="button" id="toc-toggle" aria-expanded="false" aria-controls="toc-list">
+        <svg class="icon"><use href="#i-menu"/></svg>
+        <span>On this page</span>
+        <svg class="icon chevron"><use href="#i-chevron"/></svg>
+      </button>
+      <nav id="toc-list" aria-label="On this page">
+        <ul>
+          <li><a href="#cheat-sheet">ZPL II cheat sheet</a></li>
+          <li><a href="#dpi-math">DPI and label dot sizes</a></li>
+          <li><a href="#shipping-label">4x6 Shipping label</a></li>
+          <li><a href="#gs1-datamatrix">GS1 Data Matrix</a></li>
+          <li><a href="#carrier-maxicode">Carrier MaxiCode &amp; PDF417</a></li>
+          <li><a href="#retail-tag">Retail EAN-13 &amp; UPC-A</a></li>
+          <li><a href="#multi-label">Multi-label batch</a></li>
+          <li><a href="#field-block">Word-wrapped ^FB box</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="doc" id="content">
+      <section id="cheat-sheet">
+        <h1>ZPL Examples &amp; Barcode Cheat Sheet</h1>
+        <p class="lead">Copy-ready Zebra Programming Language (ZPL II) snippets for shipping labels, barcodes, text wrapping, and multi-label batches. Every snippet opens directly in the <a href="./">Labelwright online ZPL viewer</a> and renders locally in your browser.</p>
+
+        <h2>Essential ZPL II commands</h2>
+        <div class="table-wrap">
+          <table class="commands">
+            <thead><tr><th>Command</th><th>Syntax</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>^XA</code> / <code>^XZ</code></td><td><code>^XA ... ^XZ</code></td><td>Begin and end a label format.</td></tr>
+              <tr><td><code>^PW</code> / <code>^LL</code></td><td><code>^PW812^LL1218</code></td><td>Set print width and label length in dots (4x6 in at 203 dpi).</td></tr>
+              <tr><td><code>^CI28</code></td><td><code>^CI28</code></td><td>Select UTF-8 encoding for international characters in field data.</td></tr>
+              <tr><td><code>^FO</code> / <code>^FT</code></td><td><code>^FO40,80</code></td><td>Position field origin (top-left) or baseline typeset in dots.</td></tr>
+              <tr><td><code>^A0</code></td><td><code>^A0N,40,40</code></td><td>Scalable default font (orientation N/R/I/B, height, width).</td></tr>
+              <tr><td><code>^FD</code> / <code>^FS</code></td><td><code>^FDHello^FS</code></td><td>Field data string followed by field separator.</td></tr>
+              <tr><td><code>^GB</code></td><td><code>^GB772,4,4</code></td><td>Draw a rectangle, horizontal rule, or filled box (width, height, thickness).</td></tr>
+              <tr><td><code>^FB</code></td><td><code>^FB716,4,10,C</code></td><td>Wrap text inside a field block with line count, spacing, and alignment.</td></tr>
+              <tr><td><code>^BY</code></td><td><code>^BY3,3,200</code></td><td>Set default barcode module width, wide-to-narrow ratio, and height.</td></tr>
+              <tr><td><code>^BC</code></td><td><code>^BCN,,Y,N</code></td><td>Code 128 linear barcode (subsets A, B, C, GS1-128).</td></tr>
+              <tr><td><code>^BQ</code></td><td><code>^BQN,2,6</code></td><td>QR Code (model 2, magnification factor 6).</td></tr>
+              <tr><td><code>^BX</code></td><td><code>^BXN,10,200</code></td><td>Data Matrix ECC 200 2D barcode.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="dpi-math">
+        <h2>DPI and label dot sizes</h2>
+        <p>ZPL coordinates are measured in dots, not pixels or points. Multiply inches by printer DPI (or millimetres by dpmm) to find the exact canvas dimensions.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Density</th><th>DPI</th><th>Dots per inch</th><th>4 x 6 in</th><th>4 x 2 in</th><th>100 x 150 mm</th></tr></thead>
+            <tbody>
+              <tr><td><code>6 dpmm</code></td><td>152 dpi</td><td>152.4</td><td>610 x 914</td><td>610 x 305</td><td>600 x 900</td></tr>
+              <tr><td><code>8 dpmm</code></td><td>203 dpi</td><td>203.2</td><td>812 x 1218</td><td>812 x 406</td><td>800 x 1200</td></tr>
+              <tr><td><code>12 dpmm</code></td><td>300 dpi</td><td>304.8</td><td>1218 x 1829</td><td>1218 x 610</td><td>1200 x 1800</td></tr>
+              <tr><td><code>24 dpmm</code></td><td>600 dpi</td><td>609.6</td><td>2438 x 3658</td><td>2438 x 1219</td><td>2400 x 3600</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="shipping-label">
+        <h2>4x6 shipping label (Code 128, QR Code, UTF-8)</h2>
+        <p>A complete 4x6 inch (812 x 1218 dots at 8 dpmm / 203 dpi) parcel shipping label combining UTF-8 recipient text (<code>^CI28</code>), divider rules (<code>^GB</code>), a tracking QR Code (<code>^BQ</code>), and a Code 128 barcode (<code>^BC</code>).</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=shipping&amp;dpmm=8&amp;size=4x6in">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL1218
+^FO20,20^GB772,1178,4^FS
+^FO20,300^GB772,4,4^FS
+^FO20,780^GB772,4,4^FS
+^FO40,40^A0N,28,28^FDFROM^FS
+^FO40,76^A0N,34,34^FDNorthwind Logistics Ltd.^FS
+^FO40,120^A0N,34,34^FD12 Harbour Road^FS
+^FO40,164^A0N,34,34^FDRotterdam, 3011 AB^FS
+^FO40,208^A0N,34,34^FDNetherlands^FS
+^FO520,40^A0N,28,28^FDSHIP DATE^FS
+^FO520,76^A0N,40,40^FD2026-12-03^FS
+^FO520,140^A0N,28,28^FDWEIGHT^FS
+^FO520,176^A0N,40,40^FD2.4 KG^FS
+^FO40,324^A0N,28,28^FDSHIP TO^FS
+^FO40,364^A0N,56,56^FDİpek Yıldız^FS
+^FO40,436^A0N,46,46^FDAtatürk Cad. 48/7^FS
+^FO40,492^A0N,46,46^FD34710 Kadıköy / İstanbul^FS
+^FO40,548^A0N,46,46^FDTürkiye^FS
+^FO580,330^BQN,2,6^FDQA,https://example.com/track/1Z999AA10123456784^FS
+^FO40,640^A0N,120,120^FDIST 4^FS
+^FO40,820^BY3,3,220^BCN,,Y,N^FD&gt;:1Z999AA10123456784^FS
+^FO40,1100^A0N,34,34^FDOrder 55021 / Parcel 1 of 1^FS
+^XZ</code></pre></div>
+      </section>
+
+      <section id="gs1-datamatrix">
+        <h2>GS1 Data Matrix &amp; GTIN label (4x3 in)</h2>
+        <p>Demonstrates GS1 Data Matrix (<code>^BX</code>) with FNC1 encoded via <code>^FH</code> hex escape <code>_1D</code> and a paired GS1-128 linear barcode (<code>^BC</code> with <code>&gt;;</code> subset C start).</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=gs1&amp;dpmm=8">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL609
+^FO20,20^GB772,569,4^FS
+^FO40,40^A0N,36,36^FDGS1 DATAMATRIX^FS
+^FO40,90^A0N,28,28^FDGTIN^FS
+^FO40,122^A0N,44,44^FD09501101530003^FS
+^FO40,190^A0N,28,28^FDBATCH / LOT^FS
+^FO40,222^A0N,44,44^FDLOT-2026-A17^FS
+^FO40,290^A0N,28,28^FDEXPIRY^FS
+^FO40,322^A0N,44,44^FD31 DEC 2027^FS
+^FO500,60^BXN,10,200^FH^FD_1D0109501101530003172712311010LOT-2026-A17^FS
+^FO40,440^BY3,3,90^BCN,,Y,N^FD&gt;;0109501101530003^FS
+^XZ</code></pre></div>
+      </section>
+
+      <section id="carrier-maxicode">
+        <h2>Carrier label (MaxiCode and PDF417)</h2>
+        <p>Uses MaxiCode (<code>^BD</code>) for automated carrier sorting alongside a PDF417 (<code>^B7</code>) 2D barcode with ASCII control separators encoded via <code>^FH</code>.</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=carrier&amp;dpmm=8&amp;size=4x6in">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL1218
+^FO20,20^GB772,1178,4^FS
+^FO20,360^GB772,4,4^FS
+^FO20,820^GB772,4,4^FS
+^FO40,40^A0N,60,60^FDCARRIER EXPRESS^FS
+^FO40,120^A0N,34,34^FDSHIP TO:^FS
+^FO40,164^A0N,44,44^FDJOHN SMITH^FS
+^FO40,214^A0N,44,44^FD1 MAIN STREET^FS
+^FO40,264^A0N,44,44^FDSPRINGFIELD  OH  45502^FS
+^FO40,314^A0N,34,34^FDUNITED STATES^FS
+^FO40,390^BDN^FH^FD[)&gt;_1E01_1D96452021234_1D840_1D001_1D1Z12345675_1DUPSN_1D06X610_1D159_1D1234567_1D1/1_1D10_1DN_1D_1DSPRINGFIELD_1DOH_1E_04^FS
+^FO400,400^A0N,36,36^FDSERVICE: GROUND^FS
+^FO400,450^A0N,36,36^FDWEIGHT: 10 LBS^FS
+^FO400,500^A0N,36,36^FDDIM: 12 x 10 x 8 IN^FS
+^FO40,660^A0N,70,70^FDOH 455 9-01^FS
+^FO40,860^B7N,8,4,12,,N^FH^FD[)&gt;_1E01_1D96452021234_1D840_1D001_1D1Z12345675_1E_04^FS
+^FO40,1100^A0N,34,34^FDTRACKING #: 1Z 123 456 75^FS
+^XZ</code></pre></div>
+      </section>
+
+      <section id="retail-tag">
+        <h2>Retail price tag (EAN-13 and UPC-A)</h2>
+        <p>Compact 4x2 inch product tag showing EAN-13 (<code>^BE</code>) and UPC-A (<code>^BU</code>) barcodes with automatic check digit formatting and human-readable digits.</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=retail&amp;dpmm=8">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL406
+^FO20,20^GB772,366,4^FS
+^FO44,44^A0N,42,42^FDTHERMAL LABEL ROLL (4x6 IN)^FS
+^FO44,96^A0N,28,28^FDSKU: LW-406-500  |  500 LABELS / ROLL^FS
+^FO540,44^A0N,72,72^FD$24.90^FS
+^FO44,164^BY3,2,120^BEN,120,Y,N^FD4006381333931^FS
+^FO430,164^BY3,2,120^BUN,120,Y,N^FD036000291452^FS
+^XZ</code></pre></div>
+      </section>
+
+      <section id="multi-label">
+        <h2>Multi-label batch (multiple ^XA ... ^XZ blocks)</h2>
+        <p>Concatenate multiple <code>^XA ... ^XZ</code> blocks in one input to preview, print, or export a multi-page PDF batch in a single pass.</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=multilabel&amp;dpmm=8&amp;size=4x4in">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL812
+^FO24,24^GB764,764,4^FS
+^FO48,48^A0N,30,30^FDBATCH #2026-88  |  CARTON 1 OF 2^FS
+^FO48,96^A0N,64,64^FDWAREHOUSE A-12^FS
+^FO48,184^GB716,4,4^FS
+^FO48,220^A0N,36,36^FDITEM: BARCODE SCANNER PRO^FS
+^FO48,272^A0N,36,36^FDQTY: 24 UNITS^FS
+^FO48,360^BY4,3,200^BCN,,Y,N^FD&gt;:LW-BATCH-001^FS
+^FO48,660^BQN,2,5^FDQA,LW-BATCH-001^FS
+^FO210,690^A0N,32,32^FDSCAN TO VERIFY CARTON 1^FS
+^XZ
+
+^XA
+^CI28
+^PW812
+^LL812
+^FO24,24^GB764,764,4^FS
+^FO48,48^A0N,30,30^FDBATCH #2026-88  |  CARTON 2 OF 2^FS
+^FO48,96^A0N,64,64^FDWAREHOUSE A-12^FS
+^FO48,184^GB716,4,4^FS
+^FO48,220^A0N,36,36^FDITEM: THERMAL PRINTHEAD^FS
+^FO48,272^A0N,36,36^FDQTY: 12 UNITS^FS
+^FO48,360^BY4,3,200^BCN,,Y,N^FD&gt;:LW-BATCH-002^FS
+^FO48,660^BQN,2,5^FDQA,LW-BATCH-002^FS
+^FO210,690^A0N,32,32^FDSCAN TO VERIFY CARTON 2^FS
+^XZ</code></pre></div>
+      </section>
+
+      <section id="field-block">
+        <h2>Word-wrapped box (^FB, ^FR reverse print, and ^GB)</h2>
+        <p>Shows how to invert white text on a solid black header banner with <code>^FR</code> and <code>^GB</code>, wrap multi-line instructions with <code>^FB</code>, and force explicit line breaks with <code>\&amp;</code>.</p>
+        <div class="cta-row">
+          <a class="primary" href="./?sample=fieldblock&amp;dpmm=8&amp;size=4x4in">Open in ZPL Viewer</a>
+        </div>
+        <div class="code-block"><pre><code>^XA
+^CI28
+^PW812
+^LL812
+^FO24,24^GB764,764,4^FS
+^FO24,24^GB764,120,120^FS
+^FO48,54^FR^A0N,58,58^FB716,1,0,C^FDPRIORITY DISPATCH^FS
+^FO48,180^A0N,34,34^FB716,4,10,L^FDHandle with care. Keep dry and store away from direct heat sources. Scan pallet manifest upon arrival at Dock 7.^FS
+^FO48,380^GB716,4,4^FS
+^FO48,414^A0N,28,28^FDDESTINATION^FS
+^FO48,454^A0N,44,44^FB716,3,8,C^FDNorthwind Distribution Hub\&amp;1400 Harbor Parkway\&amp;Newark, NJ 07114^FS
+^FO290,630^BQN,2,6^FDQA,DISPATCH-DOCK-7^FS
+^XZ</code></pre></div>
+      </section>
+
+      <footer class="doc-footer">
+        <a href="./">Online ZPL Viewer</a>
+        <a href="labelary-alternative.html">Labelary Alternative</a>
+        <a href="docs.html">Documentation</a>
+        <a href="https://github.com/yigitbozyaka/labelwright" target="_blank" rel="noopener">Source on GitHub</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

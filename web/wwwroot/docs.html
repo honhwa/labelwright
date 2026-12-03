@@ -4,19 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Labelwright documentation</title>
+  <meta name="theme-color" content="#222831">
+  <title>Labelwright Docs - ZPL II Command Reference, .NET Library &amp; API</title>
+  <meta name="description" content="Complete Labelwright ZPL II documentation: 87 rendered ZPL II commands (210 recognized), barcode symbologies, zero-dependency .NET library, CLI, Docker HTTP server, and security limits.">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://labelwright.xyz/docs.html">
-  <meta name="description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Labelwright documentation">
-  <meta property="og:description" content="Documentation for the Labelwright ZPL renderer: .NET library, command line tool and HTTP API.">
-  <meta property="og:url" content="https://labelwright.xyz/docs.html">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Labelwright">
+  <meta property="og:title" content="Labelwright Docs - ZPL II Command Reference, .NET Library &amp; API">
+  <meta property="og:description" content="Supported ZPL II commands, barcode verification, .NET NuGet API, CLI usage, and Labelary-compatible HTTP server docs.">
+  <meta property="og:url" content="https://labelwright.xyz/docs.html">
+  <meta property="og:image" content="https://labelwright.xyz/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Labelwright documentation and ZPL II renderer overview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Labelwright Docs - ZPL II Command Reference, .NET Library &amp; API">
+  <meta name="twitter:description" content="Supported ZPL II commands, barcode verification, .NET NuGet API, CLI usage, and HTTP server docs.">
+  <meta name="twitter:image" content="https://labelwright.xyz/og-image.png">
+  <meta name="twitter:image:alt" content="Labelwright documentation and ZPL II renderer overview">
   <link rel="preload" href="fonts/IBMPlexSansCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="docs.css">
   <script type="module" src="docs.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Labelwright Documentation: ZPL II Command Reference, .NET Library, CLI, and HTTP API",
+        "url": "https://labelwright.xyz/docs.html",
+        "description": "Documentation for the Labelwright ZPL to PNG renderer: supported ZPL II commands, barcode encoders, .NET library, CLI tool, and Native AOT HTTP server.",
+        "author": {
+          "@type": "Person",
+          "name": "Yiğit Bozyaka"
+        },
+        "mainEntityOfPage": "https://labelwright.xyz/docs.html"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ZPL Viewer",
+            "item": "https://labelwright.xyz/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Documentation",
+            "item": "https://labelwright.xyz/docs.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body class="docs">
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -37,7 +87,9 @@
     </a>
     <p class="tagline">Documentation</p>
     <nav class="site-nav" aria-label="Site">
-      <a class="nav-link" href="./">Demo</a>
+      <a class="nav-link" href="./">Viewer</a>
+      <a class="nav-link" href="zpl-examples.html">Examples</a>
+      <a class="nav-link" href="labelary-alternative.html">Compare</a>
       <a class="nav-link" href="docs.html" aria-current="page">Docs</a>
     </nav>
     <div class="topbar-end">
@@ -506,7 +558,9 @@ dotnet test Labelwright.sln</code></pre></div>
       </section>
 
       <footer class="doc-footer">
-        <a href="./">Back to the demo</a>
+        <a href="./">Online ZPL Viewer</a>
+        <a href="zpl-examples.html">ZPL Examples</a>
+        <a href="labelary-alternative.html">Labelary Alternative</a>
         <a href="https://github.com/yigitbozyaka/labelwright" target="_blank" rel="noopener">Source on GitHub</a>
       </footer>
     </main>
