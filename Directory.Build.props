@@ -4,4 +4,8 @@
     <ProductName>Labelwright</ProductName>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(PublishAot)' == 'true' And '$(MSBuildProjectName)' != 'Labelwright.Server'">
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-p3jp-9v83-76w9" />
+  </ItemGroup>
+
 </Project>

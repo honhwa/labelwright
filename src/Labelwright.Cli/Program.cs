@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using Labelwright;
 
 namespace Labelwright.Cli;
@@ -10,8 +11,39 @@ internal static class Program
 {
     private const string Usage = "usage: labelwright <input.zpl> <output-prefix> [--dpmm N] [--width N] [--height N]";
 
+    private const string Help = Usage + """
+
+
+        Renders every ^XA ... ^XZ label in input.zpl to <output-prefix>-1.png, <output-prefix>-2.png, ...
+
+        options:
+          --dpmm N     dots per millimetre, 1 to 48
+          --width N    label width in dots when the input has no ^PW
+          --height N   label height in dots when the input has no ^LL
+          -h, --help   show this help
+          --version    show the version
+
+        exit codes:
+          0   success
+          1   input or output file error
+          2   a render limit was exceeded
+          64  invalid arguments
+        """;
+
     private static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] is "-h" or "--help")
+        {
+            Console.WriteLine(Help);
+            return 0;
+        }
+
+        if (args.Length == 1 && args[0] == "--version")
+        {
+            Console.WriteLine(ReadVersion());
+            return 0;
+        }
+
         if (!TryParse(args, out string inputPath, out string prefix, out RenderOptions options))
         {
             Console.Error.WriteLine(Usage);
@@ -52,6 +84,18 @@ internal static class Program
             Console.Error.WriteLine(exception.Message);
             return 1;
         }
+    }
+
+    private static string ReadVersion()
+    {
+        string? version = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrEmpty(version))
+        {
+            return "0.0.0";
+        }
+
+        int metadataStart = version.IndexOf('+', StringComparison.Ordinal);
+        return metadataStart < 0 ? version : version.Substring(0, metadataStart);
     }
 
     private static string SanitizeForTerminal(string text)

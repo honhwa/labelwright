@@ -6,12 +6,35 @@
     <AssemblyName>Labelwright.Cli</AssemblyName>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>labelwright</ToolCommandName>
+    <PackageId>Labelwright.Cli</PackageId>
+    <Description>Command line ZPL to PNG renderer built on Labelwright.</Description>
+    <PackageProjectUrl>https://labelwright.xyz/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/yigitbozyaka/labelwright</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>zpl;zebra;label;barcode;png;cli;dotnet-tool</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <RootNamespace>Labelwright.Cli</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <EventSourceSupport>false</EventSourceSupport>
+    <StripSymbols>true</StripSymbols>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="licenses\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES" Pack="true" PackagePath="\" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Labelwright\Labelwright.csproj" />

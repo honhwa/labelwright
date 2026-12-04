@@ -1,0 +1,34 @@
+{
+    "version": "{{VERSION}}",
+    "description": "Zero-dependency ZPL to PNG renderer for the command line.",
+    "homepage": "https://labelwright.xyz/",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/yigitbozyaka/labelwright/releases/download/v{{VERSION}}/labelwright-{{VERSION}}-win-x64.zip",
+            "hash": "{{SHA256_WIN_X64}}"
+        },
+        "arm64": {
+            "url": "https://github.com/yigitbozyaka/labelwright/releases/download/v{{VERSION}}/labelwright-{{VERSION}}-win-arm64.zip",
+            "hash": "{{SHA256_WIN_ARM64}}"
+        }
+    },
+    "bin": "labelwright.exe",
+    "checkver": {
+        "github": "https://github.com/yigitbozyaka/labelwright"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/yigitbozyaka/labelwright/releases/download/v$version/labelwright-$version-win-x64.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/yigitbozyaka/labelwright/releases/download/v$version/labelwright-$version-win-arm64.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/yigitbozyaka/labelwright/releases/download/v$version/labelwright-$version-checksums.txt",
+            "regex": "$sha256\\s+$basename"
+        }
+    }
+}

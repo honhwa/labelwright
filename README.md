@@ -12,6 +12,37 @@ A zero-dependency, hardened ZPL to PNG renderer for .NET. No SkiaSharp, no Image
 
 A label is a 1-bit bitmap (812x1218 dots for 4x6 inches at 203 dpi, about 124 KB), so Labelwright uses a small purpose-built rasterizer and a hand-written PNG encoder.
 
+## Install
+
+Library (NuGet):
+
+```
+dotnet add package Labelwright
+```
+
+Command line tool, as a .NET tool (needs the .NET 10 runtime):
+
+```
+dotnet tool install --global Labelwright.Cli
+```
+
+Command line tool, as a single native binary (no runtime needed):
+
+```
+winget install YigitBozyaka.Labelwright
+scoop bucket add labelwright https://github.com/yigitbozyaka/scoop-bucket
+scoop install labelwright
+brew install yigitbozyaka/tap/labelwright
+```
+
+Prebuilt archives for win-x64, win-arm64, linux-x64, linux-arm64, osx-x64 and osx-arm64, with SHA256 checksums, are attached to each [GitHub release](https://github.com/yigitbozyaka/labelwright/releases). Unpack and put `labelwright` on the `PATH`.
+
+HTTP server (Docker):
+
+```
+docker run --rm -p 8080:8080 ghcr.io/yigitbozyaka/labelwright
+```
+
 ## Usage
 
 ```csharp
@@ -442,6 +473,8 @@ Serve `out/wwwroot` with any static file server. All URLs are relative, so it al
 ```
 labelwright label.zpl out/label --dpmm 8 --width 812 --height 1218
 ```
+
+One PNG per label is written as `out/label-1.png`, `out/label-2.png` and so on. `labelwright --help` lists the options and exit codes, `labelwright --version` prints the version. To build the native binary yourself: `dotnet publish src/Labelwright.Cli -c Release -r <rid> -p:PublishAot=true` (needs the platform C++ toolchain).
 
 ## Build
 

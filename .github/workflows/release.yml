@@ -15,13 +15,186 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: 10.0.x
-      - name: Pack
-        run: dotnet pack src/Labelwright/Labelwright.csproj -c Release -p:Version="${GITHUB_REF_NAME#v}" -o artifacts
+      - name: Pack library and tool
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dotnet pack src/Labelwright/Labelwright.csproj -c Release -p:Version="$version" -o artifacts
+          dotnet pack src/Labelwright.Cli/Labelwright.Cli.csproj -c Release -p:Version="$version" -o artifacts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: nuget
           path: artifacts/*.nupkg
           if-no-files-found: error
+
+  nuget:
+    needs: package
+    if: github.repository == 'yigitbozyaka/labelwright' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: nuget
+          path: artifacts
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.x
+      - id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        with:
+          user: yigitbozyaka
+      - run: dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --skip-duplicate
+
+  binaries:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            smoke: true
+          - rid: win-arm64
+            os: windows-latest
+            smoke: false
+          - rid: linux-x64
+            os: ubuntu-latest
+            smoke: true
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            smoke: true
+          - rid: osx-arm64
+            os: macos-latest
+            smoke: true
+          - rid: osx-x64
+            os: macos-latest
+            smoke: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 10.0.x
+      - name: Install native toolchain
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Resolve version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - name: Publish
+        shell: bash
+        run: dotnet publish src/Labelwright.Cli/Labelwright.Cli.csproj -c Release -r "${{ matrix.rid }}" -p:PublishAot=true -p:Version="$VERSION" -o publish
+      - name: Smoke test
+        if: matrix.smoke
+        shell: bash
+        run: |
+          binary="publish/Labelwright.Cli"
+          if [ "$RUNNER_OS" = "Windows" ]; then binary="$binary.exe"; fi
+          test "$("$binary" --version)" = "$VERSION"
+          "$binary" samples/sample.zpl smoke
+          test -s smoke-1.png
+      - name: Archive
+        shell: bash
+        run: |
+          archive="labelwright-$VERSION-${{ matrix.rid }}"
+          mkdir -p stage dist
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp publish/Labelwright.Cli.exe stage/labelwright.exe
+          else
+            cp publish/Labelwright.Cli stage/labelwright
+            chmod +x stage/labelwright
+          fi
+          cp LICENSE THIRD-PARTY-NOTICES stage/
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a -tzip "dist/$archive.zip" ./stage/*
+          else
+            tar -czf "dist/$archive.tar.gz" -C stage .
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binaries-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [package, binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: staging
+      - name: Create release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p assets
+          cp staging/binaries-*/* staging/nuget/*.nupkg assets/
+          (cd assets && sha256sum labelwright-* > "labelwright-$version-checksums.txt")
+          prerelease_flag=""
+          if [[ "$version" == *-* ]]; then prerelease_flag="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag $prerelease_flag
+
+  winget:
+    needs: release
+    runs-on: windows-latest
+    continue-on-error: true
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - if: env.WINGET_TOKEN == '' || contains(github.ref_name, '-')
+        run: echo "WINGET_TOKEN is not set or this is a prerelease, skipping winget"
+      - if: env.WINGET_TOKEN != '' && !contains(github.ref_name, '-')
+        uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54
+        with:
+          identifier: YigitBozyaka.Labelwright
+          installers-regex: '-win-(x64|arm64)\.zip$'
+          token: ${{ env.WINGET_TOKEN }}
+
+  taps:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - if: env.TAP_TOKEN == '' || contains(github.ref_name, '-')
+        run: echo "TAP_TOKEN is not set or this is a prerelease, skipping scoop and homebrew"
+      - if: env.TAP_TOKEN != '' && !contains(github.ref_name, '-')
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Render manifests
+        if: env.TAP_TOKEN != '' && !contains(github.ref_name, '-')
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release download "$GITHUB_REF_NAME" --pattern "labelwright-$version-checksums.txt" --dir release
+          bash packaging/render-taps.sh "$version" "release/labelwright-$version-checksums.txt" rendered
+      - name: Push scoop bucket
+        if: env.TAP_TOKEN != '' && !contains(github.ref_name, '-')
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/yigitbozyaka/scoop-bucket.git" scoop-bucket
+          mkdir -p scoop-bucket/bucket
+          cp rendered/scoop-bucket/bucket/labelwright.json scoop-bucket/bucket/labelwright.json
+          cd scoop-bucket
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bucket/labelwright.json
+          git diff --cached --quiet || git commit -m "labelwright ${GITHUB_REF_NAME#v}"
+          git push
+      - name: Push homebrew tap
+        if: env.TAP_TOKEN != '' && !contains(github.ref_name, '-')
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/yigitbozyaka/homebrew-tap.git" homebrew-tap
+          mkdir -p homebrew-tap/Formula
+          cp rendered/homebrew-tap/Formula/labelwright.rb homebrew-tap/Formula/labelwright.rb
+          cd homebrew-tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/labelwright.rb
+          git diff --cached --quiet || git commit -m "labelwright ${GITHUB_REF_NAME#v}"
+          git push
 
   image:
     runs-on: ubuntu-latest
