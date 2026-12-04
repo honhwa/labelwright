@@ -180,7 +180,17 @@
         <h2>Installation</h2>
         <p>The library is packaged as the NuGet package <code>Labelwright</code>. It has no runtime dependencies.</p>
         <div class="code-block"><pre><code>dotnet add package Labelwright</code></pre></div>
-        <p>To use the command line tool or the server from source, clone the repository and build it, see <a href="#build">Build from source</a>.</p>
+        <p>The <a href="#cli">command line tool</a> is available as a .NET tool, which needs the .NET 10 runtime:</p>
+        <div class="code-block"><pre><code>dotnet tool install --global Labelwright.Cli</code></pre></div>
+        <p>It is also available as a single native binary that needs no runtime:</p>
+        <div class="code-block"><pre><code>winget install YigitBozyaka.Labelwright
+scoop bucket add labelwright https://github.com/yigitbozyaka/scoop-bucket
+scoop install labelwright
+brew install yigitbozyaka/tap/labelwright</code></pre></div>
+        <p>Prebuilt archives for win-x64, win-arm64, linux-x64, linux-arm64, osx-x64 and osx-arm64, with SHA256 checksums, are attached to each <a href="https://github.com/yigitbozyaka/labelwright/releases" target="_blank" rel="noopener">GitHub release</a>.</p>
+        <p>The <a href="#server">HTTP server</a> is published as a Docker image:</p>
+        <div class="code-block"><pre><code>docker run --rm -p 8080:8080 ghcr.io/yigitbozyaka/labelwright</code></pre></div>
+        <p>To build any of them from source, see <a href="#build">Build from source</a>.</p>
       </section>
 
       <section id="library">
@@ -435,6 +445,8 @@ var png = ZplRenderer.RenderPng("^XA^CWQ,E:ARIAL.TTF^FO20,20^AQN,40,40^FDHello^F
               <tr><td><code>--dpmm N</code></td><td>dots per millimetre</td></tr>
               <tr><td><code>--width N</code></td><td>label width in dots, used when the input has no <code>^PW</code></td></tr>
               <tr><td><code>--height N</code></td><td>label height in dots, used when the input has no <code>^LL</code></td></tr>
+              <tr><td><code>--help</code>, <code>-h</code></td><td>print usage and exit</td></tr>
+              <tr><td><code>--version</code></td><td>print the version and exit</td></tr>
             </tbody>
           </table>
         </div>
