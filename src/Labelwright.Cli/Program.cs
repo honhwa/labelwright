@@ -32,7 +32,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
-        if (args.Length == 1 && args[0] is "-h" or "--help")
+        if (args.Length == 0 || args.Length == 1 && args[0] is "-h" or "--help")
         {
             Console.WriteLine(Help);
             return 0;

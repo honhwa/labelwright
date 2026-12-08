@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Labelwright\Labelwright.csproj" />
+    <ProjectReference Include="..\..\src\Labelwright.Cli\Labelwright.Cli.csproj" />
   </ItemGroup>
 
 </Project>
