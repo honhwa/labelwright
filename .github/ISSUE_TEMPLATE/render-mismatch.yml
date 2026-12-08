@@ -1,0 +1,34 @@
+name: Label renders differently from my printer
+description: A label looks different in Labelwright than on a Zebra printer or in Labelary
+labels: [render-mismatch]
+body:
+  - type: textarea
+    id: zpl
+    attributes:
+      label: ZPL
+      description: The label that renders wrong. Remove names, addresses and any other personal data first.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What the printer (or Labelary) produces
+      description: Attach a photo, a scan or a Labelary PNG.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What Labelwright produces
+      description: Attach the PNG and paste any warnings.
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer model and firmware (if known)
+  - type: input
+    id: version
+    attributes:
+      label: Labelwright version

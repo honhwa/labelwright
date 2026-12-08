@@ -1,16 +1,64 @@
-<p align="center"><img src="assets/logo.svg" width="128" height="128" alt="Labelwright logo"></p>
+<p align="center"><img src="assets/logo.svg" width="96" height="96" alt="Labelwright logo"></p>
 
-# Labelwright
+<h1 align="center">Labelwright</h1>
 
-Try the live [Online ZPL Viewer](https://labelwright.xyz/), browse [ZPL Examples](https://labelwright.xyz/zpl-examples.html), or read the [Documentation](https://labelwright.xyz/docs.html).
+<p align="center"><b>Render ZPL labels to PNG in pure C#.</b><br>No SkiaSharp. No native libraries. No NuGet dependencies. Your labels never leave the machine.</p>
 
-A zero-dependency, hardened ZPL to PNG renderer for .NET. No SkiaSharp, no ImageSharp, no native libraries, no NuGet runtime dependencies, no image decoders anywhere. It runs on small VPS machines and Alpine containers.
+<p align="center">
+<a href="https://www.nuget.org/packages/Labelwright"><img src="https://img.shields.io/nuget/v/Labelwright?label=nuget" alt="NuGet"></a>
+<a href="https://www.nuget.org/packages/Labelwright"><img src="https://img.shields.io/nuget/dt/Labelwright" alt="NuGet downloads"></a>
+<a href="https://github.com/yigitbozyaka/labelwright/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/yigitbozyaka/labelwright/ci.yml?branch=main&label=ci" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/yigitbozyaka/labelwright" alt="MIT license"></a>
+</p>
 
-- Live demo: https://labelwright.xyz
-- Documentation: https://labelwright.xyz/docs.html
-- Hosted API: https://api.labelwright.xyz
+<p align="center">
+<a href="https://labelwright.xyz/"><b>Live demo</b></a> ·
+<a href="https://labelwright.xyz/zpl-examples.html">Examples</a> ·
+<a href="https://labelwright.xyz/docs.html">Docs</a> ·
+<a href="benchmarks/README.md">Benchmarks</a> ·
+<a href="https://labelwright.xyz/labelary-alternative.html">Labelary alternative</a>
+</p>
 
-A label is a 1-bit bitmap (812x1218 dots for 4x6 inches at 203 dpi, about 124 KB), so Labelwright uses a small purpose-built rasterizer and a hand-written PNG encoder.
+<p align="center"><img src="assets/hero.png" alt="ZPL code on the left, the rendered 4x6 shipping label on the right" width="860"></p>
+
+```csharp
+byte[] png = Labelwright.ZplRenderer.RenderPng(zpl)[0];
+```
+
+Labelwright turns [ZPL II](https://en.wikipedia.org/wiki/Zebra_Programming_Language) (the language Zebra and compatible thermal printers speak) into PNG images, so you can preview, test and archive labels without a printer or a third-party web service. It is a library, a CLI, an HTTP server with a Labelary-compatible URL shape, and a browser viewer that renders entirely in WebAssembly.
+
+## Why Labelwright
+
+- **Fast.** A 4x6 shipping label renders in about 3.3 ms, roughly 12 times faster than BinaryKits.Zpl.Viewer on the same label ([benchmarks](benchmarks/README.md)).
+- **Light.** The library publishes at about 0.8 MB with zero dependencies. The same app with BinaryKits.Zpl.Viewer is 14.7 MB because of SkiaSharp. The native CLI is 2.6 MB and the Docker image is 10 MB compressed.
+- **Runs anywhere .NET runs.** Alpine containers, small VPS machines, Native AOT, WebAssembly. Nothing to install per platform.
+- **Private.** Rendering is local. Shipping labels carry names and addresses, so they should not be pasted into a public web service.
+- **Honest.** Nothing the renderer cannot draw is dropped silently. Every unsupported command, clamped value or bad barcode comes back as a typed warning with its position in the input.
+- **Hardened.** Input is treated as untrusted: size, work and memory limits, no `unsafe` code, no file or network access.
+- **Drop-in for Labelary.** The HTTP server accepts the same URL shape as the Labelary API, so existing integrations can switch by changing the host.
+- **Broad coverage.** More than 20 barcode symbologies (verified against an independent decoder where one exists), `^FB` field blocks, `^GF` graphics, stored formats, code pages and TrueType fonts. See [Supported commands](#supported-commands).
+
+## How it compares
+
+| | Labelwright | Labelary web API | BinaryKits.Zpl.Viewer | labelize |
+|---|---|---|---|---|
+| Runs offline | yes | no, hosted service | yes | yes |
+| Native dependencies | none | n/a | SkiaSharp, HarfBuzzSharp | none |
+| Language | C# (.NET 8+) | web API | C# (.NET) | Rust |
+| Printer languages | ZPL | ZPL, EPL and others | ZPL | ZPL, EPL, TSPL, CPCL, DPL |
+| Also generates ZPL | no | converts other languages to ZPL | yes | image to ZPL |
+| Source | MIT | closed | MIT | open |
+
+Pick another tool if you need other printer languages (labelize) or want to generate ZPL from C# objects (BinaryKits). Labelwright does one thing: render ZPL, small and fast.
+
+## Try it in 30 seconds
+
+```
+docker run --rm -p 8080:8080 ghcr.io/yigitbozyaka/labelwright
+curl -X POST "http://localhost:8080/v1/render?dpmm=8&width=4in&height=6in" --data-binary @samples/shipping-label.zpl -o label.png
+```
+
+Or paste a label into the [online viewer](https://labelwright.xyz/). It runs in your browser and uploads nothing.
 
 ## Install
 
@@ -109,6 +157,9 @@ Notes:
 - `~DY` and `^DY` are accepted and nothing is stored because Labelwright has no image or font decoders.
 - Barcode commands whose symbology the barcode engine does not provide are parsed completely, draw nothing and add an `UnsupportedBarcode` warning.
 - Fonts `P` to `V` (proportional bitmap fonts) are rendered from the same scalable outlines as the other bitmap fonts, and `^GS` draws the registered, copyright and trademark signs.
+
+<details>
+<summary>Show the full command table</summary>
 
 <!-- commands:start -->
 | Command | Status | Description |
@@ -325,6 +376,8 @@ Notes:
 | `~WQ` | ignored printer control | printer or device control, no effect on the image |
 <!-- commands:end -->
 
+</details>
+
 
 ## Barcodes
 
@@ -482,6 +535,10 @@ One PNG per label is written as `out/label-1.png`, `out/label-2.png` and so on. 
 dotnet build
 dotnet test Labelwright.sln
 ```
+
+## Contributing
+
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). The most useful thing you can do is share a label that renders differently from your printer.
 
 ## License
 
